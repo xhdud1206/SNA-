@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 관계망 유형 진단</title>
+<meta name="claude:search" content="생애 시기(초·중·고·대학·직장)별로 만난 사람을 한 명씩 입력하면, 관계 유지율·신규율·강한 연결 비율을 계산해 안정 유지형·교체형·깊은 유지형 중 하나로 진단하는 웹 도구입니다. 구글 폼처럼 한 사람씩 입력하는 카드 화면과, 게피(Gephi) 스타일의 자기중심 관계망 그래프, 연구자 결과와의 비교 화면이 있습니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+/* VOICE: 차분한 설문지, 친절한 안내. IDEA: 구글 폼처럼 한 장씩 넘기는 생애 관계 기록지.
+   PICTURE: 입력 카드 자체, 결과는 게피식 자기중심 관계망. COLOUR/TYPE: 흰 바탕, 짙은 남색 글자, 유형색 파랑·주황·초록, Pretendard.
+   LAYOUT: 가운데 한 열(최대 720px), 결과는 넓게(1080px) 두 그래프 나란히. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#10141b);--card:light-dark(#fff,#1a202a);--ink:light-dark(#16202e,#e8ecf2);--mute:light-dark(#5d6878,#9aa5b5);--line:light-dark(#dde2ea,#2c3440);--soft:light-dark(#f4f6f9,#222a35);--acc:#257de0;--st:#257de0;--ch:#f47230;--dp:#00a884;--keep:#1f5fd6;--cut:#e8253c;--re:#f07fc8;--gb:light-dark(#fff,#0c1016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 120px}
+.wide{max-width:1100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,28px);margin-bottom:14px}
+.btn{border:0;border-radius:10px;padding:12px 20px;min-height:46px;font-weight:700;background:var(--acc);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .in{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top b{font-size:17px}.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.steps span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.steps span.on{background:var(--acc);color:#fff}
+</style>
+<div class="top"><div class="in"><b>생애 관계망 유형 진단</b><div class="steps" id="steps"><span>1 기본 정보</span><span>2 사람 입력</span><span>3 결과</span></div></div></div>
+<main id="app"><div class="wrap"><div class="card"><h1>불러오는 중…</h1></div></div></main>
+
+<style>
+.hero{border-top:8px solid var(--acc)}
+.hero h1{font-size:clamp(30px,6vw,42px);margin-bottom:12px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.type{border:1px solid var(--line);border-radius:12px;padding:14px;border-top:5px solid var(--c)}
+.type h3{font-size:17px;margin-bottom:4px}.type p{margin:0;font-size:14px;color:var(--mute)}
+.type .pc{font-size:13px;font-weight:700;color:var(--c)}
+.how{margin:0;padding-left:20px}.how li{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){.types{grid-template-columns:minmax(0,1fr)}}
+.q{padding:18px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0;padding-top:4px}
+.ql{font-weight:700;font-size:17px;display:block;margin-bottom:4px}.ql i{color:var(--cut);font-style:normal}
+.qh{font-size:14px;color:var(--mute);margin:0 0 10px}
+.inp{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+.inp.num{max-width:160px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:9px 16px;min-height:44px;font-size:15.5px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.chip.yr{border-radius:10px;padding:9px 11px;min-width:64px}
+.close5 .chip{flex:1 1 0;border-radius:10px;padding:8px 4px;text-align:center;line-height:1.25}
+.close5 .chip small{display:block;font-size:12px;opacity:.8}
+.err{color:var(--cut);font-size:14px;margin-top:6px}
+.per{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 10px;align-items:center}
+.per .inp{max-width:110px;min-height:44px;padding:8px 10px}
+.tog{width:46px;height:28px;border-radius:99px;border:0;background:var(--line);position:relative}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.tog.on{background:var(--acc)}.tog.on::after{left:21px}
+</style>
+
+<style>
+.ptabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px}
+.ptab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;text-align:left;min-height:52px}
+.ptab b{display:block;font-size:15.5px}.ptab small{color:var(--mute);font-size:12.5px}
+.ptab.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ptab .n{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;text-align:center;margin-left:4px}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:4px}
+.fhead h2{font-size:22px}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.pp{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--card);min-height:44px;font-size:15px}
+.pp i{width:10px;height:10px;border-radius:50%;flex:none}
+.pp small{color:var(--mute)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5}
+.bar .in{max-width:720px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .in>span{margin-right:auto;font-size:14.5px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style>
+
+<style>
+.res h1{font-size:clamp(28px,5.5vw,44px)}
+.verdict{border-top:8px solid var(--c)}
+.verdict .tn{color:var(--c)}
+.pb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.pb .t{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.pb .t i{display:block;height:100%}
+.pb b{text-align:right}
+.traj .r{display:grid;grid-template-columns:11.5em minmax(0,1fr);gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.stk{display:flex;height:24px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.stk i{display:block;height:100%;color:#fff;font-size:12px;font-style:normal;line-height:24px;padding-left:6px;white-space:nowrap;overflow:hidden}
+@media(max-width:600px){.traj .r{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:7.5em}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
+td.you{font-weight:800;color:var(--acc)}
+.scroll{overflow-x:auto}
+.nets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.nets{grid-template-columns:minmax(0,1fr)}}
+.net h3{font-size:18px;margin-bottom:2px}
+.fig{position:relative;aspect-ratio:1/1;background:light-dark(#fff,#0c1016);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;font-size:13px;color:var(--mute);text-align:center}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:6px 9px;border-radius:8px;opacity:0;white-space:nowrap;z-index:2}
+details{margin-top:6px}summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.cmp2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.cmp2{grid-template-columns:minmax(0,1fr)}}
+.mini{border:1px solid var(--line);border-radius:12px;padding:14px;border-left:6px solid var(--c)}
+.mini .k{font-size:13px;color:var(--mute)}.mini .v{font-size:22px;font-weight:800;color:var(--c)}
+</style>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ME={"p":[["LHS",0,"친구",1,5,2013,2014,null,"환경 변화"],["JHH",0,"친구",1,4,2015,2019,null,"환경 변화"],["YCH",0,"친구",1,5,2015,2019,null,"환경 변화"],["LSY",0,"친구",1,3,2015,2019,null,"환경 변화"],["CYE",0,"친구",1,3,2015,2019,null,"환경 변화"],["PSE",1,"친구",0,5,2019,null,null,""],["EJW",1,"친구",0,3,2019,null,null,""],["OJY",1,"친구",1,5,2019,2020,null,"갈등·이별"],["ENR",1,"친구",1,5,2019,2020,null,"갈등·이별"],["KJW",1,"친구",1,2,2019,2020,null,"그냥 멀어짐"],["BSG",1,"친구",1,3,2019,2020,null,"그냥 멀어짐"],["OSY",1,"연인",1,5,2019,2021,null,"갈등·이별"],["JWU",1,"친구",0,3,2019,null,null,""],["KMG",1,"친구",1,2,2019,2020,null,"그냥 멀어짐"],["JJM",1,"친구",0,3,2019,null,null,""],["PDH",1,"친구",2,1,2019,2020,2026,"그냥 멀어짐"],["OHH",1,"선후배",1,1,2019,2020,null,"그냥 멀어짐"],["JGE",2,"친구",1,4,2022,2024,null,"갈등·이별"],["NHW",2,"친구",1,4,2022,2024,null,"갈등·이별"],["CJM",2,"친구",1,2,2022,2024,null,"그냥 멀어짐"],["HJY",2,"연인",1,5,2023,2024,null,"갈등·이별"],["YYU",2,"친구",1,2,2023,2024,null,"갈등·이별"],["AYW",2,"친구",1,5,2022,2023,null,"갈등·이별"],["KHS1",2,"친구",1,1,2022,2022,null,"그냥 멀어짐"],["PJM",2,"친구",1,4,2022,2023,null,"그냥 멀어짐"],["JEB",2,"친구",1,2,2022,2023,null,"그냥 멀어짐"],["LHJ",2,"친구",1,3,2022,2023,null,"그냥 멀어짐"],["LSB",2,"친구",1,2,2022,2023,null,"그냥 멀어짐"],["PHJ",2,"친구",1,1,2022,2022,null,"그냥 멀어짐"],["CYS",2,"친구",1,4,2023,2024,null,"그냥 멀어짐"],["NJW",2,"친구",2,3,2023,2024,2025,"그냥 멀어짐"],["KJS",2,"친구",1,2,2023,2023,null,"그냥 멀어짐"],["KSR",1,"친구",2,2,2019,2022,2025,"환경 변화"],["KSG",2,"친구",1,5,2023,2024,null,"그냥 멀어짐"],["JSR",3,"친구",0,4,2025,null,null,""],["KHS2",3,"친구",1,5,2025,2026,null,"갈등·이별"],["LJY",3,"친구",0,3,2025,null,null,""],["CYY",3,"친구",0,2,2025,null,null,""],["KNH",3,"친구",0,1,2025,null,null,""],["LSH",3,"친구",1,1,2025,2026,null,"그냥 멀어짐"],["JSU",3,"친구",1,1,2025,2026,null,"환경 변화"],["SMC",3,"친구",1,1,2025,2026,null,"그냥 멀어짐"],["KYY",2,"친구",1,1,2022,2025,null,"그냥 멀어짐"],["LJJ",3,"연인",0,5,2025,null,null,""]],"e":[["JHH","YCH",2],["JHH","LSY",1],["JHH","CYE",1],["YCH","LSY",1],["YCH","CYE",1],["LSY","CYE",1],["PSE","EJW",3],["EJW","OJY",1],["EJW","ENR",1],["EJW","KJW",1],["EJW","BSG",1],["EJW","KSR",2],["OJY","ENR",1],["OJY","KJW",1],["OJY","BSG",1],["OJY","KSR",1],["ENR","KJW",1],["ENR","BSG",1],["ENR","KSR",1],["KJW","BSG",1],["KJW","KSR",1],["BSG","KSR",1],["KMG","JJM",1],["KMG","PDH",1],["JJM","PDH",2],["JGE","NHW",1],["JGE","CJM",1],["JGE","HJY",1],["JGE","YYU",1],["NHW","CJM",1],["NHW","HJY",1],["NHW","YYU",1],["CJM","HJY",1],["CJM","YYU",1],["CJM","AYW",1],["CJM","KHS1",1],["CJM","PJM",1],["CJM","LHJ",1],["CJM","LSB",1],["HJY","YYU",1],["HJY","PHJ",1],["AYW","KHS1",1],["AYW","PJM",1],["AYW","LHJ",1],["AYW","LSB",1],["KHS1","PJM",1],["KHS1","LHJ",1],["KHS1","LSB",1],["PJM","LHJ",1],["PJM","LSB",1],["LHJ","LSB",1],["CYS","NJW",1],["CYS","KJS",1],["NJW","KJS",1],["JSR","KHS2",1],["JSR","LJY",1],["JSR","CYY",1],["JSR","KNH",1],["JSR","LSH",1],["JSR","JSU",1],["JSR","SMC",1],["KHS2","LJY",1],["KHS2","CYY",1],["KHS2","KNH",1],["KHS2","LSH",1],["KHS2","JSU",1],["KHS2","SMC",1],["LJY","CYY",1],["LJY","KNH",1],["LJY","LSH",1],["LJY","JSU",1],["LJY","SMC",1],["CYY","KNH",1],["CYY","LSH",1],["CYY","JSU",1],["CYY","SMC",1],["KNH","LSH",1],["KNH","JSU",1],["KNH","SMC",1],["LSH","JSU",1],["LSH","SMC",1],["JSU","SMC",1]]};
+const MODEL={"mu": [0.5933177299566618, 0.5328969814415103, 0.6475963290065699, 0.23471099277050564, 0.3613171560413364], "sd": [0.2624380119553247, 0.24468684677908364, 0.24823863992153267, 0.20185253002140333, 0.17260015722924124], "var": [0.6371533282329143, 0.6745875342222006, 0.8312548305114161, 0.9843504600291237, 0.6395581651312262], "types": [{"name": "안정 유지형", "pi": 0.5836053729856364, "M": [0.4745596442886421, -0.4178705706311278, 0.26670794280040555, -0.0034530635212613775, -0.058193348320468435], "mean": [0.718, 0.431, 0.714, 0.234, 0.351], "n": 231}, {"name": "교체형", "pi": 0.3614325040603401, "M": [-0.7964256123111693, 0.7573235627959277, -0.5326062484729029, 0.0803987978205285, -0.27885647088380366], "mean": [0.384, 0.718, 0.515, 0.251, 0.313], "n": 136}, {"name": "깊은 유지형", "pi": 0.05496212295402431, "M": [0.19827635645988684, -0.5430810212314897, 0.670429599690219, -0.4920340699313722, 2.45166093944932], "mean": [0.645, 0.4, 0.814, 0.135, 0.784], "n": 17}]};
+const NOW=2026, KEY='sna-diag-v1';
+const TC={'안정 유지형':'var(--st)','교체형':'var(--ch)','깊은 유지형':'var(--dp)'};
+const TD={'안정 유지형':'있던 관계를 대부분 이어가면서 새 사람을 조금씩 더해요. 2년 뒤에도 관계의 약 70%가 남아 있어요.',
+'교체형':'시기가 바뀌면 관계를 새 사람으로 크게 바꿔요. 2년 뒤 남는 관계는 약 40%, 지금 관계의 70% 이상이 새 사람이에요.',
+'깊은 유지형':'관계의 대부분(약 80%)이 매우 가까운 사이이고, 그 관계를 오래 이어가요.'};
+const PDEF=[['초','초등학교'],['중','중학교'],['고','고등학교'],['대','대학교'],['직','직장·사회']];
+const RELS=['친구','연인','선후배','선생님','동료','기타'];
+const STS=['계속 연락 중','연락이 끊김','끊겼다가 다시 연락'];
+const STC=['var(--keep)','var(--cut)','var(--re)'];
+const WHY=['환경 변화','그냥 멀어짐','갈등·이별','기타'];
+const CL=['조금 아는 사이','아는 사이','친한 편','친함','매우 가까움'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let S={view:'intro',age:'',entry:'',periods:null,people:[],cur:0,edit:null,seq:1};
+let F={}; let errs={};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.people)S=Object.assign(S,s,{view:'intro',edit:null})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1800)};
+const blank=()=>({name:'',rel:'',st:null,cl:null,s:null,e:null,r:null,why:'',grp:''});
+
+function mkPeriods(entry){
+  const e=+entry, b=[[e,e+5],[e+6,e+8],[e+9,e+11],[e+12,e+15],[e+16,NOW]];
+  return PDEF.map(([k,n],i)=>({k,n,s:b[i][0],e:Math.min(b[i][1],NOW),on:b[i][0]<=NOW}));
+}
+
+/* ---------- 분석 ---------- */
+function alive(p,y){return (y>=p.s&&(p.e==null||y<=p.e))||(p.r!=null&&y>=p.r)}
+function post(x){
+  const z=x.map((v,i)=>(v-MODEL.mu[i])/MODEL.sd[i]);
+  const L=MODEL.types.map(t=>Math.log(t.pi)+z.reduce((a,v,i)=>a-0.5*Math.log(2*Math.PI*MODEL.var[i])-(v-t.M[i])**2/(2*MODEL.var[i]),0));
+  const m=Math.max(...L), e=L.map(l=>Math.exp(l-m)), s=e.reduce((a,b)=>a+b,0);
+  return e.map(v=>v/s);
+}
+function analyze(P){
+  if(!P.length) return null;
+  const y0=Math.min(...P.map(p=>p.s));
+  const run=thr=>{const W=[];
+    for(let t=y0;t+3<=NOW;t++){
+      const A=P.filter(p=>alive(p,t)),B=P.filter(p=>alive(p,t+2)),C=P.filter(p=>alive(p,t+3));
+      if(A.length<thr||!B.length||!C.length) continue;
+      const U=P.filter(p=>alive(p,t)||alive(p,t+2)||alive(p,t+3));
+      const x=[A.filter(p=>alive(p,t+2)).length/A.length, B.filter(p=>p.s>t).length/B.length,
+        B.filter(p=>alive(p,t+3)).length/B.length, C.filter(p=>p.s>t+2).length/C.length,
+        U.filter(p=>p.cl>=4).length/U.length];
+      W.push({t,n:A.length,x,p:post(x)});
+    } return W};
+  let W=run(5), low=false; if(!W.length){W=run(3);low=true}
+  if(!W.length) return {W,low,none:true};
+  const avg=[0,1,2].map(j=>W.reduce((a,w)=>a+w.p[j],0)/W.length);
+  const xm=[0,1,2,3,4].map(i=>W.reduce((a,w)=>a+w.x[i],0)/W.length);
+  const k=avg.indexOf(Math.max(...avg));
+  return {W,low,avg,xm,type:MODEL.types[k].name};
+}
+const ME_P=ME.p.map(a=>({name:a[0],per:a[1],rel:a[2],st:a[3],cl:a[4],s:a[5],e:a[6],r:a[7],why:a[8]}));
+const ME_R=analyze(ME_P);
+
+/* ---------- 화면 ---------- */
+function steps(n){[...$('steps').children].forEach((s,i)=>s.classList.toggle('on',i===n-1))}
+function render(){
+  const v=S.view; steps(v==='basic'?1:v==='input'?2:v==='result'||v==='example'?3:0);
+  $('app').innerHTML=v==='intro'?vIntro():v==='basic'?vBasic():v==='input'?vInput():vResult(v==='example');
+  if(v==='result'||v==='example') drawAll(v==='example');
+  window.scrollTo({top:0});
+}
+function vIntro(){
+  const has=S.people.length;
+  return `<div class="wrap"><div class="card hero"><h1>나는 관계를 어떻게 이어가는 사람일까?</h1>
+  <p>초등학교부터 지금까지 만난 사람을 <b>한 명씩</b> 적으면, 관계를 얼마나 오래 유지하고 얼마나 새로 맺는지 계산해 세 가지 유형 중 하나로 알려 드려요. 결과는 게피(Gephi)식 관계망 그래프로 그려서 연구자의 관계망과 나란히 비교해요.</p>
+  <div class="types">${MODEL.types.map(t=>`<div class="type" style="--c:${TC[t.name]}"><h3>${t.name}</h3><div class="pc">UCNets 청년 ${(t.n/384*100).toFixed(1)}% (${t.n}명)</div><p>${TD[t.name]}</p></div>`).join('')}</div>
+  <ol class="how"><li>나이를 넣으면 초·중·고·대학·직장 시기가 자동으로 잡혀요.</li><li>시기마다 그때 알게 된 사람을 한 명씩 입력해요. <b>가족은 빼고</b> 적어 주세요.</li><li>2~3년 구간마다 <b>유지율·신규율·강한 연결 비율</b>을 계산해, UCNets 청년 384명으로 만든 모형에 넣어요.</li></ol>
+  <p class="small mute">입력한 내용은 이 브라우저에만 저장되고 어디로도 전송되지 않아요. 이름 대신 이니셜을 써도 돼요. 15~30명 정도 입력하면 결과가 안정적이에요.</p>
+  <div class="row" style="margin-top:16px"><button class="btn" data-a="start">${has?'처음부터 새로 시작':'시작하기'}</button>${has?`<button class="btn" data-a="resume">이어서 입력 (${has}명)</button>`:''}<button class="btn ghost" data-a="example">연구자 예시 결과 보기</button></div></div></div>`;
+}
+function vBasic(){
+  const P=S.periods||[];
+  return `<div class="wrap"><div class="card"><div class="q"><label class="ql" for="age">지금 나이(만 나이)는? <i>*</i></label><p class="qh">입력하면 아래 생애 시기가 자동으로 정해져요.</p><input class="inp num" id="age" type="number" inputmode="numeric" min="10" max="90" value="${esc(S.age)}" placeholder="예: 20"></div>
+  ${S.entry?`<div class="q"><label class="ql" for="entry">초등학교 입학 연도</label><p class="qh">계산값이에요. 생일이나 학제 차이로 다르면 고쳐 주세요.</p><input class="inp num" id="entry" type="number" inputmode="numeric" value="${esc(S.entry)}"></div>
+  <div class="q"><span class="ql">생애 시기</span><p class="qh">해당하지 않는 시기는 끄고, 연도가 다르면 고쳐 주세요(재수·군대·휴학 등).</p>
+  <div class="per">${P.map((p,i)=>`<button class="tog ${p.on?'on':''}" data-a="ptog" data-i="${i}" aria-label="${p.n} 포함"></button><b>${p.n}</b><input class="inp" type="number" data-pi="${i}" data-pk="s" value="${p.s}" aria-label="${p.n} 시작"><input class="inp" type="number" data-pi="${i}" data-pk="e" value="${p.e}" aria-label="${p.n} 끝">`).join('')}</div></div>`:''}
+  <div class="row" style="margin-top:8px"><button class="btn ghost" data-a="home">처음으로</button><button class="btn" data-a="toinput" ${S.entry?'':'disabled'}>사람 입력하러 가기</button></div></div></div>`;
+}
+function onP(){return (S.periods||[]).map((p,i)=>({...p,i})).filter(p=>p.on)}
+function chips(f,opts,cls=''){return `<div class="chips ${cls}">${opts.map(([v,l])=>`<button class="chip ${cls.includes('yr')?'yr':''} ${F[f]===v?'on':''}" data-f="${f}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`}
+function yrs(a,b){const o=[];for(let y=a;y<=b;y++)o.push([y,y]);return o}
+function vInput(){
+  const ps=onP(); if(!ps.find(p=>p.i===S.cur)) S.cur=ps[0].i;
+  const per=S.periods[S.cur], here=S.people.filter(p=>p.per===S.cur);
+  const groups=[...new Set(S.people.flatMap(p=>(p.grp||'').split('/').map(g=>g.trim()).filter(Boolean)))];
+  const ed=S.edit!=null, eh=k=>errs[k]?`<div class="err">${errs[k]}</div>`:'';
+  const nxt=ps[ps.findIndex(p=>p.i===S.cur)+1];
+  return `<div class="wrap">
+  <div class="ptabs">${ps.map(p=>{const n=S.people.filter(x=>x.per===p.i).length;return `<button class="ptab ${p.i===S.cur?'on':''}" data-a="per" data-i="${p.i}"><b>${p.n}${n?`<span class="n">${n}</span>`:''}</b><small>${p.s}–${p.e}</small></button>`}).join('')}</div>
+  <div class="card"><div class="fhead"><h2>${ed?'입력 수정':`${per.n} 때 알게 된 사람`}</h2><span class="small mute">${per.n} ${here.length}명 · 전체 ${S.people.length}명</span></div>
+  <div class="q"><label class="ql" for="fname">이름 또는 이니셜 <i>*</i></label><input class="inp" id="fname" value="${esc(F.name)}" placeholder="예: 김OO, KJW" autocomplete="off">${eh('name')}</div>
+  <div class="q"><span class="ql">어떤 관계인가요? <i>*</i></span><p class="qh">가족·친척은 분석에서 빠지니 적지 않아요.</p>${chips('rel',RELS.map(r=>[r,r]))}${eh('rel')}</div>
+  <div class="q"><span class="ql">얼마나 가까웠나요? <i>*</i></span><p class="qh">가장 가까웠을 때 기준이에요. 4~5는 '강한 연결'로 계산돼요.</p>${chips('cl',[1,2,3,4,5].map(n=>[n,`${n}<small>${CL[n-1]}</small>`]),'close5')}${eh('cl')}</div>
+  <div class="q"><span class="ql">지금 이 사람과의 관계는? <i>*</i></span>${chips('st',STS.map((s,i)=>[i,s]))}${eh('st')}</div>
+  <div class="q"><span class="ql">알게 된 해 <i>*</i></span><p class="qh">${per.n} 시기(${per.s}–${per.e}) 중에서 골라요.</p>${chips('s',yrs(per.s,per.e),'yr')}${eh('s')}</div>
+  ${F.st>=1?`<div class="q"><span class="ql">관계가 끊긴 해 <i>*</i></span><p class="qh">마지막으로 어울렸던 해를 골라요.</p>${chips('e',yrs(F.s??per.s,NOW),'yr')}${eh('e')}</div>`:''}
+  ${F.st===2?`<div class="q"><span class="ql">다시 연락하게 된 해 <i>*</i></span>${F.e!=null?chips('r',yrs(F.e+1,NOW),'yr'):'<p class="qh">끊긴 해를 먼저 골라 주세요.</p>'}${eh('r')}</div>`:''}
+  ${F.st>=1?`<div class="q"><span class="ql">끊긴 이유 <span class="mute small">(선택)</span></span>${chips('why',WHY.map(w=>[w,w]))}</div>`:''}
+  <div class="q"><label class="ql" for="fgrp">함께 어울린 무리 <span class="mute small">(선택)</span></label><p class="qh">같은 무리 이름을 적은 사람끼리 그래프에서 선으로 이어져요. 여러 개면 / 로 나눠요.</p><input class="inp" id="fgrp" list="gl" value="${esc(F.grp)}" placeholder="예: 3학년 2반, 축구 동아리" autocomplete="off"><datalist id="gl">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
+  <div class="row" style="margin-top:6px">${ed?`<button class="btn" data-a="savep">수정 저장</button><button class="btn ghost" data-a="cancel">취소</button><button class="btn ghost" data-a="del" style="color:var(--cut)">삭제</button>`:`<button class="btn" data-a="savep">저장하고 다음 사람 →</button>`}</div></div>
+  <div class="card"><div class="fhead"><h2 style="font-size:18px">${per.n} 입력 목록</h2>${nxt?`<button class="btn ghost" data-a="per" data-i="${nxt.i}">${nxt.n}(으)로 넘어가기 →</button>`:''}</div>
+  ${here.length?`<div class="plist" style="margin-top:10px">${here.map(p=>`<button class="pp" data-a="editp" data-id="${p.id}"><i style="background:${STC[p.st]}"></i>${esc(p.name)} <small>${esc(p.rel)} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r:''}</small></button>`).join('')}</div><p class="small mute" style="margin:10px 0 0">누르면 수정할 수 있어요.</p>`:'<p class="mute" style="margin:10px 0 0">아직 없어요. 위 카드에 한 명씩 입력해 주세요.</p>'}</div></div>
+  <div class="bar"><div class="in"><span>전체 ${S.people.length}명 입력</span><button class="btn ghost" data-a="basic">기본 정보</button><button class="btn" data-a="result" ${S.people.length<3?'disabled':''}>결과 보기</button></div></div>`;
+}
+function probBars(p){return MODEL.types.map((t,j)=>`<div class="pb"><span>${t.name}</span><span class="t"><i style="width:${(p[j]*100).toFixed(1)}%;background:${TC[t.name]}"></i></span><b>${Math.round(p[j]*100)}%</b></div>`).join('')}
+function traj(R){return `<div class="traj">${R.W.map(w=>`<div class="r"><span>${w.t}→${w.t+2}→${w.t+3} <span class="mute">(${w.n}명)</span></span><div class="stk">${w.p.map((v,j)=>`<i style="width:${v*100}%;background:${TC[MODEL.types[j].name]}">${v>=.18?Math.round(v*100)+'%':''}</i>`).join('')}</div></div>`).join('')}</div>`}
+function netStats(P){const c=[0,1,2].map(k=>P.filter(p=>p.st===k).length);return `<div class="stats"><div><b>${P.length}</b>사람</div><div><b style="color:var(--keep)">${c[0]}</b>유지</div><div><b style="color:var(--cut)">${c[1]}</b>단절</div><div><b style="color:var(--re)">${c[2]}</b>재연결</div></div>`}
+function vResult(ex){
+  const P=ex?ME_P:S.people, R=ex?ME_R:analyze(S.people);
+  const who=ex?'연구자(박소영)':'나';
+  if(!R||R.none) return `<div class="wrap"><div class="card"><h1 style="font-size:28px">아직 계산할 수 없어요</h1><p>같은 해에 함께 지낸 사람이 3명 이상인 구간이 있어야 해요. 관계가 이어진 기간(끊긴 해)을 확인하거나 사람을 더 입력해 주세요.</p><button class="btn" data-a="back">입력으로 돌아가기</button></div></div>`;
+  const ti=MODEL.types.findIndex(t=>t.name===R.type);
+  const lab=['유지율 (2년)','신규율 (2년)','유지율 (1년)','신규율 (1년)','강한 연결 비율'];
+  const f=v=>v.toFixed(2);
+  return `<div class="wrap wide res">
+  <div class="card verdict" style="--c:${TC[R.type]}"><p class="mute" style="margin:0 0 6px">${who}의 관계 유지 유형</p><h1><span class="tn">${R.type}</span>에 가까워요</h1><p style="max-width:62ch">${TD[R.type]}</p>
+  <div style="max-width:560px;margin-top:14px">${probBars(R.avg)}</div>
+  <p class="small mute" style="margin:10px 0 0">${R.W.length}개 구간의 유형 확률을 평균한 값이에요.${R.low?' 사람 수가 적어 3명 이상 구간으로 계산했어요(기준은 5명). 해석에 주의해 주세요.':''}</p></div>
+  <div class="card"><h2 style="font-size:22px">구간별로 보면</h2><p class="qh">UCNets처럼 t년 → 2년 뒤 → 1년 뒤 세 시점을 한 구간으로 묶었어요. 그 해에 함께 지낸 사람이 5명 이상인 구간만 써요.</p>${traj(R)}
+  <div class="legend">${MODEL.types.map(t=>`<span><i style="background:${TC[t.name]}"></i>${t.name}</span>`).join('')}</div></div>
+  <div class="card"><h2 style="font-size:22px">지표 비교</h2><p class="qh">구간 평균값이에요. 유형 열은 UCNets 청년 384명의 유형별 평균이에요.</p>
+  <div class="scroll"><table><thead><tr><th>지표</th><th>${who}</th>${ex?'':'<th>연구자</th>'}${MODEL.types.map(t=>`<th style="color:${TC[t.name]}">${t.name}</th>`).join('')}</tr></thead><tbody>
+  ${lab.map((l,i)=>`<tr><td>${l}</td><td class="you">${f(R.xm[i])}</td>${ex?'':`<td>${f(ME_R.xm[i])}</td>`}${MODEL.types.map(t=>`<td>${f(t.mean[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <details><summary>지표 계산법</summary><p class="small">유지율 = 구간 첫해 관계 중 2년(1년) 뒤에도 이어진 비율 · 신규율 = 그때 관계 중 새로 알게 된 사람의 비율(다시 연락한 사람은 제외) · 강한 연결 비율 = 구간 안 관계 중 친밀도 4~5의 비율. 다섯 지표를 UCNets 기준으로 표준화한 뒤 잠재 프로파일 모형(3유형)에 넣어 유형별 확률을 구해요.</p></details></div>
+  ${ex?'':`<div class="card"><h2 style="font-size:22px">연구자와 비교</h2><div class="cmp2" style="margin-top:10px">
+   <div class="mini" style="--c:${TC[R.type]}"><div class="k">나</div><div class="v">${R.type}</div><div class="small mute">${P.length}명 · ${R.W.length}개 구간</div></div>
+   <div class="mini" style="--c:${TC[ME_R.type]}"><div class="k">연구자(박소영)</div><div class="v">${ME_R.type}</div><div class="small mute">${ME_P.length}명 · ${ME_R.W.length}개 구간</div></div></div>
+   <details><summary>연구자의 구간별 유형</summary>${traj(ME_R)}</details></div>`}
+  <div class="card"><h2 style="font-size:22px">관계망 그래프</h2><p class="qh">게피 결과처럼 가운데 점이 '나'예요. 선 색은 현재 상태, 점과 선의 굵기는 친밀도예요. 시기마다 방향을 나눠 배치했어요. 점을 누르면 정보가 보여요.</p>
+  <div class="legend"><span><i style="background:var(--ink)"></i>나</span><span><i style="background:var(--keep)"></i>유지</span><span><i style="background:var(--cut)"></i>단절</span><span><i style="background:var(--re)"></i>재연결</span><span><i style="background:#9aa3ad"></i>같은 무리</span></div>
+  <div class="nets">${ex?'':`<div class="net"><h3>나의 관계망</h3><div class="fig" id="g1"><svg></svg><div class="tip"></div></div>${netStats(P)}</div>`}<div class="net"><h3>연구자의 관계망 <span class="mute small">(이니셜)</span></h3><div class="fig" id="g2"><svg></svg><div class="tip"></div></div>${netStats(ME_P)}</div></div></div>
+  <div class="card"><div class="row">${ex?'<button class="btn" data-a="start">내 관계 입력하러 가기</button><button class="btn ghost" data-a="home">처음으로</button>':'<button class="btn ghost" data-a="back">입력 수정하기</button><button class="btn ghost" data-a="copy">입력 데이터 복사(CSV)</button><button class="btn ghost" data-a="home">처음으로</button>'}</div>
+  ${ex?'':'<p class="small mute" style="margin:10px 0 0">연구에 참여해 주신다면 \'입력 데이터 복사\'를 눌러 연구자에게 보내 주세요. 이름은 이니셜로 바꿔 보내도 돼요.</p>'}</div></div>`;
+}
+
+/* ---------- 관계망 그래프 ---------- */
+function layout(P,E,nper){
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const N=P.map((p,i)=>{const a=-Math.PI/2+(p.per+0.5)/nper*2*Math.PI+(rnd()-.5)*(1.6*Math.PI/nper);const rr=.42+.1*(5-p.cl)+rnd()*.14;
+    return {p,a,rr,x:Math.cos(a)*rr,y:Math.sin(a)*rr}});
+  const idx=new Map(P.map((p,i)=>[p.name+'#'+i,i])), byName=new Map(P.map((p,i)=>[p.name,i]));
+  const L=E.map(([a,b,w])=>[byName.get(a),byName.get(b),w]).filter(l=>l[0]!=null&&l[1]!=null);
+  for(let it=0;it<260;it++){
+    const k=1-it/260;
+    for(const n of N){n.vx=(Math.cos(n.a)*n.rr-n.x)*.06;n.vy=(Math.sin(n.a)*n.rr-n.y)*.06}
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const A=N[i],B=N[j];let dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+1e-4;if(d2<.03){const f=.0006/d2;A.vx+=dx*f;A.vy+=dy*f;B.vx-=dx*f;B.vy-=dy*f}}
+    for(const [i,j] of L){const A=N[i],B=N[j];const dx=B.x-A.x,dy=B.y-A.y;A.vx+=dx*.03;A.vy+=dy*.03;B.vx-=dx*.03;B.vy-=dy*.03}
+    for(const n of N){const r=Math.hypot(n.x,n.y);if(r<.12){n.vx+=n.x/r*.02;n.vy+=n.y/r*.02}n.x+=n.vx*k*3;n.y+=n.vy*k*3}
+  }
+  return {N,L};
+}
+function draw(id,P,E,nper,pnames){
+  const box=$(id); if(!box) return; const svg=box.querySelector('svg'), tip=box.querySelector('.tip');
+  const {N,L}=layout(P,E,nper);
+  const go=()=>{const W=box.clientWidth,H=box.clientHeight,s=Math.min(W,H)/2*.86,cx=W/2,cy=H/2,small=W<420;
+    const X=n=>cx+n.x*s, Y=n=>cy+n.y*s;
+    const sec=pnames.map((nm,i)=>{const a=-Math.PI/2+(i+.5)/nper*2*Math.PI;return `<text x="${cx+Math.cos(a)*s*1.06}" y="${cy+Math.sin(a)*s*1.06+4}" text-anchor="middle" font-size="12" fill="#9aa3ad">${esc(nm)}</text>`}).join('');
+    const ge=L.map(([i,j,w])=>`<line x1="${X(N[i])}" y1="${Y(N[i])}" x2="${X(N[j])}" y2="${Y(N[j])}" stroke="#9aa3ad" stroke-opacity=".55" stroke-width="${.5+w*.35}"/>`).join('');
+    const ee=N.map(n=>`<line x1="${cx}" y1="${cy}" x2="${X(n)}" y2="${Y(n)}" style="stroke:${STC[n.p.st]}" stroke-opacity="${n.p.st===1?.75:.9}" stroke-width="${.4+n.p.cl*.55}"/>`).join('');
+    const nd=N.map((n,i)=>`<circle data-i="${i}" cx="${X(n)}" cy="${Y(n)}" r="${2.5+n.p.cl*1.5}" style="fill:${STC[n.p.st]};stroke:var(--gb);cursor:pointer" stroke-width="1.2"/>`).join('');
+    const lb=N.filter(n=>!small||n.p.cl>=4).map(n=>`<text x="${X(n)}" y="${Y(n)-(5+n.p.cl*1.5)}" text-anchor="middle" font-size="${n.p.cl>=4?12.5:10.5}" font-weight="${n.p.cl>=4?700:400}" fill="currentColor" paint-order="stroke" style="stroke:var(--gb)" stroke-width="3">${esc(n.p.name)}</text>`).join('');
+    svg.innerHTML=sec+ge+ee+`<circle cx="${cx}" cy="${cy}" r="9" fill="currentColor"/>`+nd+lb;
+    svg.style.color='var(--ink)';
+  };
+  const ro=new ResizeObserver(go); ro.observe(box);
+  svg.addEventListener('click',ev=>{const c=ev.target.closest('circle[data-i]');if(!c){tip.style.opacity=0;return}
+    const p=N[+c.dataset.i].p, r=box.getBoundingClientRect(), cr=c.getBoundingClientRect();
+    tip.textContent=`${p.name} · ${p.rel} · 친밀도 ${p.cl} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r+'~':''}`;
+    tip.style.left=Math.max(4,Math.min(cr.left-r.left-60,r.width-230))+'px';tip.style.top=Math.max(4,cr.top-r.top-34)+'px';tip.style.opacity=1});
+}
+function drawAll(ex){
+  draw('g2',ME_P,ME.e,4,['초','중','고','대']);
+  if(!ex){const ps=onP(),map=new Map(ps.map((p,i)=>[p.i,i]));
+    const P=S.people.map(p=>({...p,per:map.has(p.per)?map.get(p.per):0}));
+    const uniq=P.map((p,i)=>({...p,name:P.filter(q=>q.name===p.name).length>1?p.name+'·'+(i+1):p.name}));
+    const E2=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=(P[i].grp||'').split('/').map(s=>s.trim()).filter(Boolean),b=(P[j].grp||'').split('/').map(s=>s.trim());if(a.some(g=>b.includes(g)))E2.push([uniq[i].name,uniq[j].name,1])}
+    draw('g1',uniq,E2,ps.length,ps.map(p=>p.k));}
+}
+
+/* ---------- 입력 처리 ---------- */
+function validate(){
+  errs={};const per=S.periods[S.cur];
+  if(!F.name.trim())errs.name='이름이나 이니셜을 적어 주세요.';
+  if(!F.rel)errs.rel='관계를 골라 주세요.';
+  if(F.cl==null)errs.cl='친밀도를 골라 주세요.';
+  if(F.st==null)errs.st='지금 상태를 골라 주세요.';
+  if(F.s==null)errs.s='알게 된 해를 골라 주세요.';
+  if(F.st>=1&&F.e==null)errs.e='끊긴 해를 골라 주세요.';
+  if(F.st>=1&&F.e!=null&&F.s!=null&&F.e<F.s)errs.e='끊긴 해는 알게 된 해보다 빠를 수 없어요.';
+  if(F.st===2&&F.r==null)errs.r='다시 연락한 해를 골라 주세요.';
+  return !Object.keys(errs).length;
+}
+function saveP(){
+  F.name=$('fname').value;F.grp=$('fgrp').value;
+  if(!validate()){render();const e=document.querySelector('.err');e&&e.scrollIntoView({block:'center'});return}
+  const rec={name:F.name.trim(),per:S.cur,rel:F.rel,st:F.st,cl:F.cl,s:F.s,e:F.st>=1?F.e:null,r:F.st===2?F.r:null,why:F.st>=1?F.why:'',grp:F.grp.trim()};
+  if(S.edit!=null){const i=S.people.findIndex(p=>p.id===S.edit);S.people[i]={...S.people[i],...rec,per:S.people[i].per};toast('수정했어요')}
+  else{S.people.push({id:S.seq++,...rec});toast(`${rec.name} 저장 · 다음 사람을 입력하세요`)}
+  S.edit=null;F=blank();errs={};save();render();setTimeout(()=>$('fname')&&$('fname').focus(),50);
+}
+document.addEventListener('click',ev=>{
+  const c=ev.target.closest('[data-f]');
+  if(c){if($('fname'))F.name=$('fname').value;if($('fgrp'))F.grp=$('fgrp').value;const f=c.dataset.f;let v=c.dataset.v;if(['st','cl','s','e','r'].includes(f))v=+v;
+    F[f]=F[f]===v&&f==='why'?'':v; if(f==='s'&&F.e!=null&&F.e<v)F.e=null; if((f==='e'||f==='s')&&F.r!=null&&F.e!=null&&F.r<=F.e)F.r=null; delete errs[f];
+    const y=window.scrollY;render();window.scrollTo({top:y});return}
+  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='start'){S={view:'basic',age:'',entry:'',periods:null,people:[],cur:0,edit:null,seq:1};F=blank();save();render()}
+  else if(a==='resume'){S.view='input';F=blank();render()}
+  else if(a==='example'){S.view='example';render()}
+  else if(a==='home'){S.view='intro';render()}
+  else if(a==='basic'){S.view='basic';render()}
+  else if(a==='ptog'){S.periods[+b.dataset.i].on=!S.periods[+b.dataset.i].on;save();render()}
+  else if(a==='toinput'){if(!onP().length){toast('시기를 하나 이상 켜 주세요');return}S.view='input';F=blank();errs={};save();render()}
+  else if(a==='per'){S.cur=+b.dataset.i;S.edit=null;F=blank();errs={};save();render()}
+  else if(a==='savep')saveP();
+  else if(a==='cancel'){S.edit=null;F=blank();errs={};render()}
+  else if(a==='editp'){const p=S.people.find(x=>x.id===+b.dataset.id);S.edit=p.id;F={name:p.name,rel:p.rel,st:p.st,cl:p.cl,s:p.s,e:p.e,r:p.r,why:p.why||'',grp:p.grp||''};errs={};render()}
+  else if(a==='del'){S.people=S.people.filter(p=>p.id!==S.edit);S.edit=null;F=blank();save();toast('삭제했어요');render()}
+  else if(a==='result'){S.view='result';save();render()}
+  else if(a==='back'){S.view='input';F=blank();render()}
+  else if(a==='copy'){const pn=S.periods.map(p=>p.n);const rows=[['이름','시기','관계','상태','친밀도','시작연도','끊긴연도','재연결연도','끊긴이유','무리'],...S.people.map(p=>[p.name,pn[p.per],p.rel,['유지','단절','재연결'][p.st],p.cl,p.s,p.e??'',p.r??'',p.why||'',p.grp||''])];
+    const csv=`# 나이 ${S.age}, 초등학교 입학 ${S.entry}\n`+rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
+    navigator.clipboard.writeText(csv).then(()=>toast('복사했어요. 메시지나 메일에 붙여 넣어 주세요'),()=>toast('복사가 막혔어요. 다른 브라우저에서 시도해 주세요'))}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id==='age'){S.age=t.value;const a=+t.value;if(a>=7&&a<=90){S.entry=String(NOW-a+7);S.periods=mkPeriods(S.entry)}save();const pos=t.selectionStart;render();const n=$('age');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}
+  else if(t.id==='entry'){S.entry=t.value;if(+t.value>1930&&+t.value<=NOW){const old=S.periods;S.periods=mkPeriods(t.value);if(old)S.periods.forEach((p,i)=>p.on=old[i].on&&p.s<=NOW)}save()}
+  else if(t.dataset.pi!=null){S.periods[+t.dataset.pi][t.dataset.pk]=+t.value;save()}
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='entry'||ev.target.dataset.pi!=null)render()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='fname'||ev.target.id==='fgrp')){ev.preventDefault();saveP()}});
+render();
+}
+</script></body></html>
