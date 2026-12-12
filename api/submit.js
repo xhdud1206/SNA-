@@ -12,9 +12,11 @@ function clean(b) {
     id: "P" + String(i + 1).padStart(2, "0"),          // 이름 대신 번호만
     per: PER.includes(t.per) ? t.per : null,
     rel: REL.includes(t.rel) ? t.rel : null,
+    relo: t.rel === "other" ? String(t.relo || "").slice(0, 20) : "",   // 기타 관계 (직접 입력)
     st: int(t.st, 0, 2), cl: int(t.cl, 1, 5),
     s: int(t.s, 1930, 2100), e: int(t.e, 1930, 2100), r: int(t.r, 1930, 2100),
     why: WHY.includes(t.why) ? t.why : "",
+    whyo: t.why === "other" ? String(t.whyo || "").slice(0, 30) : "",   // 기타 이유 (직접 입력)
     grp: (Array.isArray(t.grp) ? t.grp : []).filter((g) => /^G\d{1,3}$/.test(g)).slice(0, 10),
   }));
   const periods = (Array.isArray(b.periods) ? b.periods : []).slice(0, 5).map((p) => ({
@@ -24,7 +26,7 @@ function clean(b) {
   return {
     v: 1,
     nick: String(b.nick || "").slice(0, 30),
-    age: int(b.age, 7, 100), entry: int(b.entry, 1930, 2100),
+    birth: int(b.birth, 1930, 2025), entry: int(b.entry, 1930, 2100),
     lang: b.lang === "en" ? "en" : "ko",
     consent: { collect: !!b.consent?.collect, research: !!b.consent?.research },
     periods, ties,

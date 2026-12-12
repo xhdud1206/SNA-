@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>관계망 유형 분석</title>
+<title>나의 관계망 유형 분석</title>
 <meta name="description" content="생애 시기별로 만난 사람을 한 명씩 입력하면 관계 유지 유형을 알려 주는 웹앱">
 <meta name="theme-color" content="#f6f0ff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f6f0ff'/%3E%3Cg stroke='%23c9b8f5' stroke-width='3'%3E%3Cpath d='M32 32L16 18M32 32L50 20M32 32L18 48M32 32L48 46'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='8' fill='%23a0c4ff'/%3E%3Ccircle cx='16' cy='18' r='6' fill='%23ffb5c2'/%3E%3Ccircle cx='50' cy='20' r='6' fill='%23caffbf'/%3E%3Ccircle cx='18' cy='48' r='6' fill='%23ffd6a5'/%3E%3Ccircle cx='48' cy='46' r='6' fill='%23bdb2ff'/%3E%3C/svg%3E">
@@ -50,7 +50,7 @@ h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
 .logo{width:200px;height:200px;animation:logoIn 1.1s var(--ease) both}
 .logo .e{stroke-dasharray:120;stroke-dashoffset:120;animation:draw 1s .5s ease-out forwards}
 .logo .n{transform-box:fill-box;transform-origin:center;animation:pop .5s var(--ease) both}
-.logo .n.f{animation:pop .5s var(--ease) both,float 4s 1.4s ease-in-out infinite}
+
 @keyframes logoIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
@@ -120,8 +120,8 @@ details.terms td:first-child{width:5.5em;font-weight:700;color:var(--ink)}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;min-height:44px;font-size:15px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .chip.yr{border-radius:12px;padding:9px 10px;min-width:62px}
-.c5 .chip{flex:1 1 0;border-radius:12px;padding:8px 2px;line-height:1.2}
-.c5 .chip small{display:block;font-size:11.5px;opacity:.85}
+.c5 .chip{flex:1 1 0;border-radius:12px;padding:8px 2px;line-height:1.2;font-size:17px;font-weight:700;min-height:58px}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
 .err{color:var(--cut);font-size:14px;margin-top:6px}
 .plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pp{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:12px;padding:7px 12px;background:#fff;min-height:44px;font-size:15px}
@@ -168,11 +168,11 @@ const PK=['el','mi','hi','un','wk'];
 const RELS=['friend','partner','senior','teacher','coworker','other'];
 const WHYS=['env','drift','conflict','other'];
 const STC=['var(--keep)','var(--cut)','var(--re)'];
-const LOGO_C=['#ffb5c2','#ffd6a5','#f9f3a6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff'];
+const LOGO_C=['#f7a8c4','#ffc999','#f3e38c','#b5ebae','#8fe3ef','#9dbdf7','#b8abf5','#f2b6f0','#ffb8b0','#a8e6c1','#86dccb','#c9b3ee','#ece59a','#a7c2f2','#f5c1d9','#b3d8f7'];
 
 const STR={
-ko:{brand:'관계망 유형 분석',brand_en:'RELATIONSHIP NETWORK TYPE',tagline:'내가 사람들과의 관계를 이어가는 방식은?',start:'시작하기',resume:'이어서 하기',
-hello:'반가워요!',hello_sub:'시작하기 전에 닉네임을 정하고 동의 항목을 확인해 주세요.',nick:'닉네임',nick_ph:'예: 관계탐험가',
+ko:{brand:'나의 관계망 유형 분석',brand_en:'SOCIAL NETWORK TYPE',tagline:'내가 사람들과의 관계를 이어가는 방식은?',start:'시작하기',resume:'이어서 하기',
+hello:'반가워요!',hello_sub:'시작하기 전에 닉네임을 정하고 동의 항목을 확인해 주세요.',nick:'닉네임',nick_ph:'예: 사회학과일짱',
 agree_all:'모두 동의해요',agree1:'개인정보 수집·이용에 동의해요',agree2:'응답을 연구에 활용하는 데 동의해요',req:'(필수)',terms:'자세히 보기',
 t_items:'수집 항목',t_items_v:'닉네임, 나이, 입력한 관계의 구조(시기·관계 종류·친밀도·연도·상태). 사람의 이름은 수집하지 않아요.',
 t_purpose:'이용 목적',t_purpose_v:'고려대학교 사회연결망분석(SOCI248) 기말 프로젝트의 관계망 유형 연구',
@@ -182,23 +182,23 @@ next:'다음',prev:'이전',skip:'건너뛰기',done:'시작하기',
 g1t:'시기마다 한 명씩',g1b:'초·중·고·대학·직장 시기마다 그때 알게 된 사람을 한 명씩 입력해요.',
 g2t:'가족은 빼 주세요',g2b:'부모님·형제자매·친척은 적지 않아요. 친구, 연인, 선후배, 동료처럼 직접 맺은 관계만 적어요.',
 g3t:'이름은 안전해요',g3b:'실명으로 적어도 괜찮아요. 이름은 이 기기에만 남고, 보낼 때는 번호(P01, P02…)로 바뀌어 암호화된 연결로 전송돼요.',
-age_q:'지금 나이(만 나이)는?',age_h:'입력하면 생애 시기가 자동으로 정해져요.',entry_q:'초등학교 입학 연도',entry_h:'다르면 고쳐 주세요.',
-periods_q:'생애 시기',periods_h:'해당하지 않는 시기는 끄고, 연도가 다르면 고쳐 주세요.',to_input:'사람 입력하기',
-p_el:'초등학교',p_mi:'중학교',p_hi:'고등학교',p_un:'대학교',p_wk:'직장·사회',
+age_q:'태어난 연도',age_h:'태어난 연도를 입력해 주세요.',entry_q:'초등학교 입학 연도',entry_h:'실제와 다르면 수정해 주세요.',
+periods_q:'생애 시기',periods_h:'포함을 원하지 않는 시기는 끄고, 연도가 다르면 수정해 주세요.',to_input:'사람 입력하기',
+p_el:'초등학교',p_mi:'중학교',p_hi:'고등학교',p_un:'대학교',p_wk:'직장',
 ps_el:'초',ps_mi:'중',ps_hi:'고',ps_un:'대',ps_wk:'직',
 met_in:'{p} 때 알게 된 사람',editing:'입력 수정',cnt:'{p} {n}명 · 전체 {t}명',
-name_q:'이름',name_h:'실명도 괜찮아요. 이름은 전송되지 않아요.',name_ph:'예: 김민지',
+name_q:'이름',name_h:'이름은 전송되지 않으니 실명으로 편하게 입력해 주세요.',name_ph:'예: 김민지',
 rel_q:'어떤 관계인가요?',rel_friend:'친구',rel_partner:'연인',rel_senior:'선후배',rel_teacher:'선생님',rel_coworker:'동료',rel_other:'기타',
-cl_q:'얼마나 가까웠나요?',cl_h:'가장 가까웠을 때 기준이에요.',cl1:'조금 아는',cl2:'아는 사이',cl3:'친한 편',cl4:'친함',cl5:'매우 가까움',
+cl_q:'얼마나 가까웠나요?',cl_h:'가장 가까웠을 때를 기준으로 골라 주세요.',cl1:'조금 아는 사이',cl5:'매우 가까운 사이',
 st_q:'지금 이 사람과의 관계는?',st0:'계속 연락 중',st1:'연락이 끊김',st2:'끊겼다 다시 연락',
-s_q:'알게 된 해',s_h:'{p} 시기({a}–{b}) 중에서 골라요.',e_q:'관계가 끊긴 해',e_h:'마지막으로 어울렸던 해예요.',r_q:'다시 연락한 해',r_wait:'끊긴 해를 먼저 골라 주세요.',
-why_q:'끊긴 이유',opt:'(선택)',why_env:'환경 변화',why_drift:'그냥 멀어짐',why_conflict:'갈등·이별',why_other:'기타',
-grp_q:'함께 어울린 무리',grp_h:'같은 무리 이름을 적은 사람끼리 그래프에서 이어져요. 여러 개면 / 로 나눠요.',grp_ph:'예: 2학년 3반, 축구부',
+s_q:'알게 된 해',s_h:'{p} 시기({a}–{b}) 중에서 골라 주세요.',e_q:'관계가 끊긴 해',e_h:'마지막으로 어울렸던 해를 골라 주세요.',r_q:'다시 연락한 해',r_wait:'끊긴 해를 먼저 골라 주세요.',
+why_q:'끊긴 이유',opt:'(선택)',why_env:'환경 변화',why_drift:'그냥 멀어짐',why_conflict:'갈등',why_other:'기타',other_ph:'직접 입력해 주세요',e_why:'끊긴 이유를 골라 주세요.',e_relo:'관계를 직접 입력해 주세요.',e_whyo:'끊긴 이유를 직접 입력해 주세요.',
+grp_q:'함께 어울린 무리',grp_h:'같은 무리였던 사람에게는 같은 이름을 적어 주세요. 여러 개라면 / 로 나눠 주세요.',grp_ph:'예: 2학년 3반, 축구부',
 save_next:'저장하고 다음 사람 →',save_edit:'수정 저장',cancel:'취소',del:'삭제',
-list:'{p} 입력 목록',empty:'아직 없어요. 위에서 한 명씩 입력해 주세요.',tap_edit:'누르면 수정할 수 있어요.',go_next:'{p}(으)로 →',
+list:'{p} 입력 목록',empty:'위에서 한 명씩 입력해 주세요.',tap_edit:'수정하려면 이름을 눌러 주세요.',go_next:'{p}(으)로 →',
 total:'전체 {n}명',analyze:'분석하기',
 e_name:'이름을 적어 주세요.',e_rel:'관계를 골라 주세요.',e_cl:'친밀도를 골라 주세요.',e_st:'지금 관계를 골라 주세요.',e_s:'알게 된 해를 골라 주세요.',e_e:'끊긴 해를 골라 주세요.',e_e2:'끊긴 해가 알게 된 해보다 빨라요.',e_r:'다시 연락한 해를 골라 주세요.',
-saved:'{n} 저장 · 다음 사람을 입력하세요',edited:'수정했어요',deleted:'삭제했어요',
+saved:'{n} 저장 완료 · 다음 사람을 입력해 주세요',edited:'수정했어요',deleted:'삭제했어요',
 analyzing:'관계망을 분석하고 있어요',
 your_type:'{n}님의 관계망 유형',
 d_stable:'있던 관계를 대부분 이어가면서 새 사람을 조금씩 더해요.',d_churn:'시기가 바뀌면 관계를 새 사람으로 크게 바꿔요.',d_deep:'적은 수의 매우 가까운 관계를 오래 이어가요.',
@@ -208,9 +208,9 @@ lg_me:'나',lg_keep:'유지',lg_cut:'단절',lg_re:'재연결',lg_grp:'같은 �
 s_people:'사람',sent_ok:'응답이 익명으로 전송됐어요',sent_fail:'전송하지 못했어요',retry:'다시 보내기',
 restart:'처음부터 다시',wipe:'이 기기에서 내 입력 지우기',wiped:'지웠어요',
 nores:'아직 유형을 계산할 수 없어요',nores_b:'같은 해에 함께 지낸 사람이 3명 이상인 시기가 있어야 해요. 끊긴 해를 확인하거나 사람을 더 입력해 주세요.',back_input:'입력으로 돌아가기',
-low:'입력한 사람이 적어 결과가 불안정할 수 있어요.',min3:'3명 이상 입력하면 분석할 수 있어요'},
-en:{brand:'Relationship Network Type',brand_en:'관계망 유형 분석',tagline:'How do you keep your relationships going?',start:'Start',resume:'Continue',
-hello:'Welcome!',hello_sub:'Pick a nickname and review the consent items before you start.',nick:'Nickname',nick_ph:'e.g. tie explorer',
+low:'입력한 사람이 적어 결과가 불안정할 수 있어요.',min3:'3명 이상 입력해 주세요'},
+en:{brand:'Social Network Type',brand_en:'나의 관계망 유형 분석',tagline:'How do you keep your relationships going?',start:'Start',resume:'Continue',
+hello:'Welcome!',hello_sub:'Pick a nickname and review the consent items before you start.',nick:'Nickname',nick_ph:'e.g. SociologyKing',
 agree_all:'I agree to all',agree1:'I agree to the collection and use of personal data',agree2:'I agree that my answers may be used for research',req:'(required)',terms:'Details',
 t_items:'Collected',t_items_v:'Nickname, age, and the structure of the ties you enter (period, type, closeness, years, status). Names are never collected.',
 t_purpose:'Purpose',t_purpose_v:'Network-type research for the Social Network Analysis (SOCI248) final project, Korea University',
@@ -220,17 +220,17 @@ next:'Next',prev:'Back',skip:'Skip',done:'Start',
 g1t:'One person at a time',g1b:'For each life stage (school, university, work), add the people you met then, one by one.',
 g2t:'Leave out family',g2b:'Skip parents, siblings and relatives. Add only ties you made yourself: friends, partners, seniors, coworkers.',
 g3t:'Names stay safe',g3b:'Real names are fine. They stay on this device; when sent, they become numbers (P01, P02…) over an encrypted connection.',
-age_q:'How old are you?',age_h:'Your life stages are set automatically.',entry_q:'Year you started elementary school',entry_h:'Change it if it differs.',
-periods_q:'Life stages',periods_h:'Turn off stages that do not apply and fix the years if needed.',to_input:'Add people',
+age_q:'Year of birth',age_h:'Your life stages are set from your birth year.',entry_q:'Year you started elementary school',entry_h:'Change it if it differs.',
+periods_q:'Life stages',periods_h:'Turn off stages you do not want to include and fix the years if needed.',to_input:'Add people',
 p_el:'Elementary',p_mi:'Middle school',p_hi:'High school',p_un:'University',p_wk:'Work',
 ps_el:'Elem',ps_mi:'Mid',ps_hi:'High',ps_un:'Univ',ps_wk:'Work',
 met_in:'People you met in {p}',editing:'Edit entry',cnt:'{p} {n} · total {t}',
 name_q:'Name',name_h:'Real names are fine. They are never sent.',name_ph:'e.g. Minji Kim',
 rel_q:'Relationship',rel_friend:'Friend',rel_partner:'Partner',rel_senior:'Senior/junior',rel_teacher:'Teacher',rel_coworker:'Coworker',rel_other:'Other',
-cl_q:'How close were you?',cl_h:'At your closest.',cl1:'Barely',cl2:'Know them',cl3:'Fairly',cl4:'Close',cl5:'Very close',
+cl_q:'How close were you?',cl_h:'Choose based on when you were closest.',cl1:'Barely knew',cl5:'Very close',
 st_q:'Where is this tie now?',st0:'Still in touch',st1:'Lost touch',st2:'Lost, then reconnected',
 s_q:'Year you met',s_h:'Pick within {p} ({a}–{b}).',e_q:'Year it ended',e_h:'The last year you spent time together.',r_q:'Year you reconnected',r_wait:'Pick the year it ended first.',
-why_q:'Why it ended',opt:'(optional)',why_env:'Moved on',why_drift:'Drifted apart',why_conflict:'Conflict/breakup',why_other:'Other',
+why_q:'Why it ended',opt:'(optional)',why_env:'Moved on',why_drift:'Drifted apart',why_conflict:'Conflict',why_other:'Other',other_ph:'Type it in',e_why:'Pick why it ended.',e_relo:'Type the relationship.',e_whyo:'Type the reason.',
 grp_q:'Group',grp_h:'People with the same group name are linked in the graph. Separate several with /.',grp_ph:'e.g. class 2-3, soccer club',
 save_next:'Save & next person →',save_edit:'Save changes',cancel:'Cancel',del:'Delete',
 list:'{p} list',empty:'No one yet. Add people above, one at a time.',tap_edit:'Tap to edit.',go_next:'Go to {p} →',
@@ -256,10 +256,12 @@ let S=fresh();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=O
 let F={},errs={},edit=null,gi=0,showGuide=false,netTab='me';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1900)};
-const blank=()=>({name:'',rel:'',st:null,cl:null,s:null,e:null,r:null,why:'',grp:''});
+const blank=()=>({name:'',rel:'',relo:'',st:null,cl:null,s:null,e:null,r:null,why:'',whyo:'',grp:''});
 // 화면에는 이름을 가려서 보여 줘요 (김민지 → 김○○, Minji Kim → M.K.)
 const mask=n=>{n=String(n||'').trim();if(!n)return '';if(/[가-힣]/.test(n[0]))return n[0]+'○'.repeat(Math.max(1,Math.min(3,n.length-1)));const w=n.split(/\s+/).filter(Boolean);return w.length>1?w.map(x=>x[0].toUpperCase()).join('.')+'.':n.length<=3?n.toUpperCase():n[0].toUpperCase()+'.'};
 const lp=(k)=>t('p_'+k);
+const relL=p=>p.rel==='other'&&p.relo?p.relo:t('rel_'+p.rel);
+
 
 function mkPeriods(entry){const e=+entry,b=[[e,e+5],[e+6,e+8],[e+9,e+11],[e+12,e+15],[e+16,NOW]];return PK.map((k,i)=>({k,s:b[i][0],e:Math.min(b[i][1],NOW),on:b[i][0]<=NOW}))}
 const onP=()=>(S.periods||[]).map((p,i)=>({...p,i})).filter(p=>p.on);
@@ -279,11 +281,11 @@ function analyze(P){if(!P.length)return null;const y0=Math.min(...P.map(p=>p.s))
 const ME_P=ME.p.map(a=>({name:a[0],per:a[1],rel:a[2],st:a[3],cl:a[4],s:a[5],e:a[6],r:a[7]}));
 
 /* ---------- 로고 ---------- */
-const LN=[[100,100,15],[52,58,11],[148,50,12],[160,118,10],[118,158,11],[60,146,12],[30,104,8],[96,34,9]];
-const LE=[[0,1],[0,2],[0,3],[0,4],[0,5],[1,6],[1,7],[2,7],[3,4],[5,6],[2,3],[4,5]];
+const LN=[[100,100,7.5],[62,70,6],[138,64,6],[150,112,6],[112,146,6],[64,132,6],[28,92,4.5],[86,32,4.5],[172,38,4.5],[182,128,4.5],[140,178,4.5],[78,176,4.5],[32,152,4.5],[120,18,4],[176,82,4],[104,62,4]];
+const LE=[[0,1],[0,2],[0,3],[0,4],[0,5],[0,15],[1,2],[2,3],[3,4],[4,5],[5,1],[1,15],[15,2],[1,6],[1,7],[7,13],[13,2],[7,15],[2,8],[8,14],[14,3],[3,9],[9,10],[4,10],[4,11],[11,5],[5,12],[12,6],[6,5],[2,14],[13,8],[10,11]];
 function logo(cls='logo'){return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><defs>${LE.map(([a,b],i)=>`<linearGradient id="lg${i}" gradientUnits="userSpaceOnUse" x1="${LN[a][0]}" y1="${LN[a][1]}" x2="${LN[b][0]}" y2="${LN[b][1]}"><stop offset="0" stop-color="${LOGO_C[a]}"/><stop offset="1" stop-color="${LOGO_C[b]}"/></linearGradient>`).join('')}</defs>
-<g stroke-linecap="round">${LE.map(([a,b],i)=>`<line class="e" x1="${LN[a][0]}" y1="${LN[a][1]}" x2="${LN[b][0]}" y2="${LN[b][1]}" stroke="url(#lg${i})" stroke-width="${a===0?5:3.5}" style="animation-delay:${.5+i*.05}s"/>`).join('')}</g>
-${LN.map(([x,y,r],i)=>`<g class="n f" style="animation-delay:${.15+i*.08}s,${1.4+i*.3}s"><circle cx="${x}" cy="${y}" r="${r+4}" fill="${LOGO_C[i]}" opacity=".35"/><circle cx="${x}" cy="${y}" r="${r}" fill="${LOGO_C[i]}"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.28}" fill="#fff" opacity=".7"/></g>`).join('')}</svg>`}
+<g stroke-linecap="round">${LE.map(([a,b],i)=>`<line class="e" x1="${LN[a][0]}" y1="${LN[a][1]}" x2="${LN[b][0]}" y2="${LN[b][1]}" stroke="url(#lg${i})" stroke-width="${a===0?2.6:1.8}" style="animation-delay:${.5+i*.03}s"/>`).join('')}</g>
+${LN.map(([x,y,r],i)=>`<circle class="n" style="animation-delay:${.15+i*.05}s" cx="${x}" cy="${y}" r="${r}" fill="${LOGO_C[i]}" stroke="#fff" stroke-width="1.2"/>`).join('')}</svg>`}
 
 /* ---------- 화면 ---------- */
 const langSw=()=>`<div class="lang" role="radiogroup" aria-label="Language"><i class="${lang==='en'?'r':''}"></i><button class="${lang==='ko'?'on':''}" data-a="lang" data-v="ko" lang="ko">한국어</button><button class="${lang==='en'?'on':''}" data-a="lang" data-v="en" lang="en">English</button></div>`;
@@ -291,12 +293,11 @@ const backBtn=v=>`<button class="back" data-a="go" data-v="${v}" aria-label="bac
 const CHK='<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 
 function vHome(){const has=S.people.length;return `<section class="scr home"><div class="top">${langSw()}</div>
-<div class="home-body">${logo()}<div class="brand">${t('brand')}</div><div class="brand-en">${t('brand_en')}</div><p class="tagline">${t('tagline')}</p></div>
+<div class="home-body">${logo()}<div class="brand">${t('brand')}</div><div class="brand-en">${t('brand_en')}</div></div>
 <div style="width:100%;display:grid;gap:10px">${has?`<button class="btn" data-a="resume">${t('resume')} · ${has}</button><button class="btn sub" data-a="new">${t('restart')}</button>`:`<button class="btn" data-a="new">${t('start')}</button>`}</div></section>`}
 
 function vProfile(){const ok=S.nick.trim()&&S.c1&&S.c2;return `<section class="scr"><div class="top">${backBtn('home')}${langSw()}</div>
-<h1 class="ttl">${t('hello')}</h1><p class="mute" style="margin:0">${t('hello_sub')}</p>
-<div class="field"><label class="lbl" for="nick">${t('nick')}</label><input class="inp" id="nick" maxlength="20" value="${esc(S.nick)}" placeholder="${t('nick_ph')}" autocomplete="off"></div>
+<div class="field" style="margin-top:18px"><label class="lbl" for="nick">${t('nick')}</label><input class="inp" id="nick" maxlength="20" value="${esc(S.nick)}" placeholder="${t('nick_ph')}" autocomplete="off"></div>
 <div class="card cons"><button class="chk all ${S.c1&&S.c2?'on':''}" data-a="cAll"><span class="box">${CHK}</span>${t('agree_all')}</button>
 <button class="chk ${S.c1?'on':''}" data-a="c1"><span class="box">${CHK}</span><span><span class="req">${t('req')}</span>${t('agree1')}</span></button>
 <button class="chk ${S.c2?'on':''}" data-a="c2"><span class="box">${CHK}</span><span><span class="req">${t('req')}</span>${t('agree2')}</span></button>
@@ -320,9 +321,9 @@ function vGuide(){const last=gi===2;return `<div class="scrim"><div class="guide
 <div class="g-foot">${gi>0?`<button class="btn sub" data-a="gPrev">${t('prev')}</button>`:''}<button class="btn" data-a="gNext">${last?t('done'):t('next')}</button></div></div></div>`}
 
 function vBasic(){const P=S.periods||[];return `<section class="scr"><div class="top">${backBtn('profile')}${langSw()}</div>
-<div class="card" style="margin-top:12px"><div class="q"><label class="ql" for="age">${t('age_q')}</label><p class="qh">${t('age_h')}</p><input class="inp num" id="age" type="number" inputmode="numeric" min="7" max="90" value="${esc(S.age)}" placeholder="20"></div>
+<div class="card" style="margin-top:12px"><div class="q"><label class="ql" for="age">${t('age_q')}</label><p class="qh">${t('age_h')}</p><input class="inp num" id="age" type="number" inputmode="numeric" min="1940" max="2019" value="${esc(S.age)}" placeholder="2006"></div>
 ${S.entry?`<div class="q"><label class="ql" for="entry">${t('entry_q')}</label><p class="qh">${t('entry_h')}</p><input class="inp num" id="entry" type="number" inputmode="numeric" value="${esc(S.entry)}"></div>
-<div class="q"><span class="ql">${t('periods_q')}</span><p class="qh">${t('periods_h')}</p><div class="per">${P.map((p,i)=>`<button class="tog ${p.on?'on':''}" data-a="ptog" data-i="${i}" aria-label="${lp(p.k)}"></button><b>${lp(p.k)}</b><input class="inp" type="number" data-pi="${i}" data-pk="s" value="${p.s}"><input class="inp" type="number" data-pi="${i}" data-pk="e" value="${p.e}">`).join('')}</div></div>`:''}</div>
+<div class="q"><span class="ql">${t('periods_q')}</span><p class="qh">${t('periods_h')}</p><div class="per">${P.map((p,i)=>`<button class="tog ${p.on?'on':''}" data-a="ptog" data-i="${i}" aria-label="${lp(p.k)}"></button><b>${lp(p.k)}</b><input class="inp" type="number" data-pi="${i}" data-pk="s" value="${p.s}" ${p.on?'':'disabled style="opacity:.35"'}><input class="inp" type="number" data-pi="${i}" data-pk="e" value="${p.e}" ${p.on?'':'disabled style="opacity:.35"'}>`).join('')}</div></div>`:''}</div>
 <div class="foot"><button class="btn" data-a="toInput" ${S.entry?'':'disabled'}>${t('to_input')}</button></div></section>`}
 
 function chips(f,opts,cls=''){return `<div class="chips ${cls}">${opts.map(([v,l])=>`<button class="chip ${cls.includes('yr')?'yr':''} ${F[f]===v?'on':''}" data-f="${f}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`}
@@ -334,18 +335,18 @@ function vInput(){const ps=onP();if(!ps.find(p=>p.i===S.cur))S.cur=ps[0].i;const
 <div class="ptabs">${ps.map(p=>{const n=S.people.filter(x=>x.per===p.i).length;return `<button class="ptab ${p.i===S.cur?'on':''}" data-a="per" data-i="${p.i}"><b>${lp(p.k)}${n?`<span class="n">${n}</span>`:''}</b><small>${p.s}–${p.e}</small></button>`}).join('')}</div>
 <div class="card"><h2 style="font-size:21px">${edit!=null?t('editing'):t('met_in',{p:pn})}</h2><p class="small mute" style="margin:4px 0 12px">${t('cnt',{p:pn,n:here.length,t:S.people.length})}</p>
 <div class="q"><label class="ql" for="fname">${t('name_q')} <i>*</i></label><p class="qh">${t('name_h')}</p><input class="inp" id="fname" value="${esc(F.name)}" placeholder="${t('name_ph')}" autocomplete="off">${eh('name')}</div>
-<div class="q"><span class="ql">${t('rel_q')} <i>*</i></span>${chips('rel',RELS.map(r=>[r,t('rel_'+r)]))}${eh('rel')}</div>
-<div class="q"><span class="ql">${t('cl_q')} <i>*</i></span><p class="qh">${t('cl_h')}</p>${chips('cl',[1,2,3,4,5].map(n=>[n,`${n}<small>${t('cl'+n)}</small>`]),'c5')}${eh('cl')}</div>
+<div class="q"><span class="ql">${t('rel_q')} <i>*</i></span>${chips('rel',RELS.map(r=>[r,t('rel_'+r)]))}${F.rel==='other'?`<input class="inp" id="frelo" style="margin-top:10px" maxlength="20" value="${esc(F.relo)}" placeholder="${t('other_ph')}" autocomplete="off">`:''}${eh('rel')}${eh('relo')}</div>
+<div class="q"><span class="ql">${t('cl_q')} <i>*</i></span><p class="qh">${t('cl_h')}</p>${chips('cl',[1,2,3,4,5].map(n=>[n,n]),'c5')+`<div class="scale"><span>1 ${t('cl1')}</span><span>5 ${t('cl5')}</span></div>`}${eh('cl')}</div>
 <div class="q"><span class="ql">${t('st_q')} <i>*</i></span>${chips('st',[0,1,2].map(i=>[i,t('st'+i)]))}${eh('st')}</div>
 <div class="q"><span class="ql">${t('s_q')} <i>*</i></span><p class="qh">${t('s_h',{p:pn,a:per.s,b:per.e})}</p>${chips('s',yrs(per.s,per.e),'yr')}${eh('s')}</div>
 ${F.st>=1?`<div class="q"><span class="ql">${t('e_q')} <i>*</i></span><p class="qh">${t('e_h')}</p>${chips('e',yrs(F.s??per.s,NOW),'yr')}${eh('e')}</div>`:''}
 ${F.st===2?`<div class="q"><span class="ql">${t('r_q')} <i>*</i></span>${F.e!=null&&F.e<NOW?chips('r',yrs(F.e+1,NOW),'yr'):`<p class="qh">${t('r_wait')}</p>`}${eh('r')}</div>`:''}
-${F.st>=1?`<div class="q"><span class="ql">${t('why_q')} <span class="mute small">${t('opt')}</span></span>${chips('why',WHYS.map(w=>[w,t('why_'+w)]))}</div>`:''}
+${F.st>=1?`<div class="q"><span class="ql">${t('why_q')} <i>*</i></span>${chips('why',WHYS.map(w=>[w,t('why_'+w)]))}${F.why==='other'?`<input class="inp" id="fwhyo" style="margin-top:10px" maxlength="30" value="${esc(F.whyo)}" placeholder="${t('other_ph')}" autocomplete="off">`:''}${eh('why')}${eh('whyo')}</div>`:''}
 <div class="q"><label class="ql" for="fgrp">${t('grp_q')} <span class="mute small">${t('opt')}</span></label><p class="qh">${t('grp_h')}</p><input class="inp" id="fgrp" list="gl" value="${esc(F.grp)}" placeholder="${t('grp_ph')}" autocomplete="off"><datalist id="gl">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
 <div style="display:grid;gap:8px;margin-top:6px">${edit!=null?`<button class="btn" data-a="saveP">${t('save_edit')}</button><div style="display:flex;gap:8px"><button class="btn sub" data-a="cancel">${t('cancel')}</button><button class="btn sub" data-a="del" style="color:var(--cut)">${t('del')}</button></div>`:`<button class="btn" data-a="saveP">${t('save_next')}</button>`}</div>
-<div class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>${t('name_h')}</div></div>
+</div>
 <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="font-size:17px">${t('list',{p:pn})}</h3>${nx?`<button class="chip" data-a="per" data-i="${nx.i}">${t('go_next',{p:lp(nx.k)})}</button>`:''}</div>
-${here.length?`<div class="plist">${here.map(p=>`<button class="pp" data-a="editP" data-id="${p.id}"><i style="background:${STC[p.st]}"></i>${esc(mask(p.name))} <small>${t('rel_'+p.rel)} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r:''}</small></button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">${t('tap_edit')}</p>`:`<p class="mute small" style="margin:8px 0 0">${t('empty')}</p>`}</div>
+${here.length?`<div class="plist">${here.map(p=>`<button class="pp" data-a="editP" data-id="${p.id}"><i style="background:${STC[p.st]}"></i>${esc(mask(p.name))} <small>${esc(relL(p))} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r:''}</small></button>`).join('')}</div><p class="small mute" style="margin:8px 0 0">${t('tap_edit')}</p>`:`<p class="mute small" style="margin:8px 0 0">${t('empty')}</p>`}</div>
 <div class="bar"><span>${S.people.length<3?t('min3'):t('total',{n:S.people.length})}</span><button class="btn" data-a="analyze" ${S.people.length<3?'disabled':''}>${t('analyze')}</button></div></section>`}
 
 function badge(k){const c={stable:'#6c9ef8',churn:'#f39a6b',deep:'#4fc3a0'}[k];
@@ -389,7 +390,7 @@ function draw(P,E,pnames){const box=$('g');if(!box)return;const svg=box.querySel
     svg.innerHTML=sec+ge+ee+`<circle cx="${cx}" cy="${cy}" r="9" fill="#2a2740"/>`+nd+lb};
   if(ro)ro.disconnect();ro=new ResizeObserver(go);ro.observe(box);
   svg.onclick=ev=>{const c=ev.target.closest('circle[data-i]');if(!c){tip.style.opacity=0;return}const p=N[+c.dataset.i].p,r=box.getBoundingClientRect(),cr=c.getBoundingClientRect();
-    tip.textContent=`${mask(p.name)} · ${t('rel_'+p.rel)} · ${p.cl} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r+'~':''}`;tip.style.left=Math.max(4,Math.min(cr.left-r.left-50,r.width-200))+'px';tip.style.top=Math.max(4,cr.top-r.top-32)+'px';tip.style.opacity=1}}
+    tip.textContent=`${mask(p.name)} · ${relL(p)} · ${p.cl} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r+'~':''}`;tip.style.left=Math.max(4,Math.min(cr.left-r.left-50,r.width-200))+'px';tip.style.top=Math.max(4,cr.top-r.top-32)+'px';tip.style.opacity=1}}
 function drawNet(){
   if(netTab==='res')return draw(ME_P,ME.e.map(([a,b,w])=>[ME_P.findIndex(p=>p.name===a),ME_P.findIndex(p=>p.name===b),w]).filter(e=>e[0]>=0&&e[1]>=0),PK.slice(0,4).map(k=>t('ps_'+k)));
   const ps=onP(),map=new Map(ps.map((p,i)=>[p.i,i]));const P=S.people.map(p=>({...p,per:map.has(p.per)?map.get(p.per):0}));
@@ -399,9 +400,9 @@ function drawNet(){
 
 /* ---------- 전송: 이름은 빼고 번호·구조만 ---------- */
 function payload(){const gm=new Map();const code=g=>{if(!gm.has(g))gm.set(g,'G'+(gm.size+1));return gm.get(g)};
-  return{nick:S.nick.trim(),age:+S.age,entry:+S.entry,lang,consent:{collect:S.c1,research:S.c2},
+  return{nick:S.nick.trim(),birth:+S.age,entry:+S.entry,lang,consent:{collect:S.c1,research:S.c2},
     periods:(S.periods||[]).map(p=>({k:p.k,s:p.s,e:p.e,on:p.on})),
-    ties:S.people.map(p=>({per:S.periods[p.per].k,rel:p.rel,st:p.st,cl:p.cl,s:p.s,e:p.e,r:p.r,why:p.why||'',grp:(p.grp||'').split('/').map(s=>s.trim()).filter(Boolean).map(code)})),
+    ties:S.people.map(p=>({per:S.periods[p.per].k,rel:p.rel,relo:p.relo||'',whyo:p.whyo||'',st:p.st,cl:p.cl,s:p.s,e:p.e,r:p.r,why:p.why||'',grp:(p.grp||'').split('/').map(s=>s.trim()).filter(Boolean).map(code)})),
     result:{type:R.type,avg:R.avg,windows:R.W.map(w=>({t:w.t,n:w.n,x:w.x,p:w.p}))}}}
 async function send(){if(!R||R.none)return;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload())});S.sent=r.ok?'ok':'fail'}catch(e){S.sent='fail'}save();if(S.view==='result')render()}
 
@@ -419,15 +420,15 @@ function bindSwipe(g){if(!g)return;let x0=null;g.onpointerdown=e=>{x0=e.clientX}
   g.onkeydown=e=>{if(e.key==='ArrowRight')gNext();if(e.key==='ArrowLeft')gPrev();if(e.key==='Escape')gClose()}}
 const gNext=()=>{if(gi===2)return gClose();gi++;render(true)},gPrev=()=>{if(gi>0){gi--;render(true)}},gClose=()=>{showGuide=false;S.guided=true;save();render(true)};
 function validate(){errs={};if(!F.name.trim())errs.name=t('e_name');if(!F.rel)errs.rel=t('e_rel');if(F.cl==null)errs.cl=t('e_cl');if(F.st==null)errs.st=t('e_st');if(F.s==null)errs.s=t('e_s');
-  if(F.st>=1&&F.e==null)errs.e=t('e_e');if(F.st>=1&&F.e!=null&&F.s!=null&&F.e<F.s)errs.e=t('e_e2');if(F.st===2&&F.r==null)errs.r=t('e_r');return!Object.keys(errs).length}
-function readF(){if($('fname'))F.name=$('fname').value;if($('fgrp'))F.grp=$('fgrp').value}
+  if(F.st>=1&&F.e==null)errs.e=t('e_e');if(F.st>=1&&F.e!=null&&F.s!=null&&F.e<F.s)errs.e=t('e_e2');if(F.st===2&&F.r==null)errs.r=t('e_r');if(F.rel==='other'&&!F.relo.trim())errs.relo=t('e_relo');if(F.st>=1&&!F.why)errs.why=t('e_why');if(F.st>=1&&F.why==='other'&&!F.whyo.trim())errs.whyo=t('e_whyo');return!Object.keys(errs).length}
+function readF(){if($('fname'))F.name=$('fname').value;if($('fgrp'))F.grp=$('fgrp').value;if($('frelo'))F.relo=$('frelo').value;if($('fwhyo'))F.whyo=$('fwhyo').value}
 function saveP(){readF();if(!validate()){render(true);const e=document.querySelector('.err');e&&e.scrollIntoView({block:'center'});return}
-  const rec={name:F.name.trim(),rel:F.rel,st:F.st,cl:F.cl,s:F.s,e:F.st>=1?F.e:null,r:F.st===2?F.r:null,why:F.st>=1?F.why:'',grp:F.grp.trim()};
+  const rec={name:F.name.trim(),rel:F.rel,relo:F.rel==='other'?F.relo.trim():'',whyo:F.st>=1&&F.why==='other'?F.whyo.trim():'',st:F.st,cl:F.cl,s:F.s,e:F.st>=1?F.e:null,r:F.st===2?F.r:null,why:F.st>=1?F.why:'',grp:F.grp.trim()};
   if(edit!=null){const i=S.people.findIndex(p=>p.id===edit);S.people[i]={...S.people[i],...rec};toast(t('edited'))}else{S.people.push({id:S.seq++,per:S.cur,...rec});toast(t('saved',{n:mask(rec.name)}))}
   edit=null;F=blank();errs={};S.sent=null;save();render();setTimeout(()=>{const n=$('fname');n&&n.focus({preventScroll:true})},60)}
 document.addEventListener('click',ev=>{
   const c=ev.target.closest('[data-f]');
-  if(c){readF();const f=c.dataset.f;let v=c.dataset.v;if(['st','cl','s','e','r'].includes(f))v=+v;F[f]=(f==='why'&&F[f]===v)?'':v;
+  if(c){readF();const f=c.dataset.f;let v=c.dataset.v;if(['st','cl','s','e','r'].includes(f))v=+v;F[f]=v;
     if(f==='s'&&F.e!=null&&F.e<v)F.e=null;if(F.r!=null&&F.e!=null&&F.r<=F.e)F.r=null;delete errs[f];render(true);return}
   const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='lang'){lang=b.dataset.v;try{localStorage.setItem('rnt-lang',lang)}catch(e){}readF();render(true)}
@@ -443,7 +444,7 @@ document.addEventListener('click',ev=>{
   else if(a==='per'){S.cur=+b.dataset.i;edit=null;F=blank();errs={};save();render()}
   else if(a==='saveP')saveP();
   else if(a==='cancel'){edit=null;F=blank();errs={};render()}
-  else if(a==='editP'){const p=S.people.find(x=>x.id===+b.dataset.id);edit=p.id;F={name:p.name,rel:p.rel,st:p.st,cl:p.cl,s:p.s,e:p.e,r:p.r,why:p.why||'',grp:p.grp||''};errs={};render()}
+  else if(a==='editP'){const p=S.people.find(x=>x.id===+b.dataset.id);edit=p.id;F={name:p.name,rel:p.rel,relo:p.relo||'',st:p.st,cl:p.cl,s:p.s,e:p.e,r:p.r,why:p.why||'',whyo:p.whyo||'',grp:p.grp||''};errs={};render()}
   else if(a==='del'){S.people=S.people.filter(p=>p.id!==edit);edit=null;F=blank();S.sent=null;save();toast(t('deleted'));render()}
   else if(a==='analyze'){R='wait';S.view='result';save();render();setTimeout(()=>{R=analyze(S.people);render();if(R&&!R.none&&S.sent!=='ok')send()},1200)}
   else if(a==='send')send();
@@ -453,7 +454,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{const x=ev.target;
   if(x.id==='nick'){S.nick=x.value;save();const btn=$('pnext');if(btn)btn.disabled=!(S.nick.trim()&&S.c1&&S.c2)}
-  else if(x.id==='age'){S.age=x.value;const a=+x.value;const had=!!S.entry;if(a>=7&&a<=90){S.entry=String(NOW-a+7);S.periods=mkPeriods(S.entry)}save();if(!had&&S.entry){const pos=x.selectionStart;render(true);const n=$('age');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}else{const en=$('entry');if(en)en.value=S.entry;(S.periods||[]).forEach((p,i)=>{const a1=document.querySelector(`[data-pi="${i}"][data-pk="s"]`),b1=document.querySelector(`[data-pi="${i}"][data-pk="e"]`);if(a1)a1.value=p.s;if(b1)b1.value=p.e})}}
+  else if(x.id==='age'){S.age=x.value;const a=+x.value;const had=!!S.entry;if(a>=1940&&a<=2019){S.entry=String(a+7);S.periods=mkPeriods(S.entry)}save();if(!had&&S.entry){const pos=x.selectionStart;render(true);const n=$('age');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}else{const en=$('entry');if(en)en.value=S.entry;(S.periods||[]).forEach((p,i)=>{const a1=document.querySelector(`[data-pi="${i}"][data-pk="s"]`),b1=document.querySelector(`[data-pi="${i}"][data-pk="e"]`);if(a1)a1.value=p.s;if(b1)b1.value=p.e})}}
   else if(x.id==='entry'){S.entry=x.value;if(+x.value>1930&&+x.value<=NOW){const old=S.periods;S.periods=mkPeriods(x.value);if(old)S.periods.forEach((p,i)=>p.on=old[i].on&&p.s<=NOW)}save()}
   else if(x.dataset.pi!=null){S.periods[+x.dataset.pi][x.dataset.pk]=+x.value;save()}});
 document.addEventListener('change',ev=>{if(ev.target.id==='entry'||ev.target.dataset.pi!=null)render(true)});

@@ -1,4 +1,4 @@
-# 관계망 유형 분석 (Relationship Network Type)
+# 나의 관계망 유형 분석 (Social Network Type)
 
 사회연결망분석(SOCI248) 기말 프로젝트 진단 웹앱. https://sna-gilt.vercel.app/
 
