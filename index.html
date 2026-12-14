@@ -143,7 +143,7 @@ details.terms td:first-child{width:5.5em;font-weight:700;color:var(--ink)}
 .pb b{text-align:right}
 .sec{font-size:19px;margin:0 0 4px}
 .fig{position:relative;aspect-ratio:1/1;background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .seg{display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--soft);margin-top:12px}
@@ -151,7 +151,16 @@ details.terms td:first-child{width:5.5em;font-weight:700;color:var(--ink)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;font-size:12.5px;color:var(--mute);text-align:center}
 .stats b{display:block;font-size:19px;color:var(--ink)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;padding:6px 9px;border-radius:8px;opacity:0;white-space:nowrap;z-index:2}
+.fig>svg{touch-action:none;cursor:grab;user-select:none}
+.fig.full{position:fixed;inset:0;z-index:80;margin:0;border-radius:0;border:0;aspect-ratio:auto;padding-top:env(safe-area-inset-top)}
+.zc{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:center;z-index:3}
+.zc button{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:20px;font-weight:700;display:grid;place-items:center;box-shadow:0 4px 10px -6px rgba(60,40,140,.5)}
+.fig.full .zc{top:calc(14px + env(safe-area-inset-top))}
+.zk{font-size:11px;color:var(--mute);font-weight:700;margin-top:2px;background:rgba(255,255,255,.85);border-radius:6px;padding:0 4px}
+.ninfo{position:absolute;left:10px;right:62px;bottom:10px;background:rgba(42,39,64,.92);color:#fff;border-radius:12px;padding:8px 12px;font-size:12.5px;line-height:1.45;display:none;z-index:3}
+.ninfo.on{display:grid}.ninfo b{font-size:14.5px}
+
+.zhint{font-size:12.5px;color:var(--mute);margin:6px 0 0;text-align:center}
 .sent{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13.5px;color:var(--mute);margin-top:12px}
 .spin{width:44px;height:44px;border-radius:50%;border:4px solid #e4defa;border-top-color:var(--acc);animation:sp 1s linear infinite;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -204,7 +213,7 @@ your_type:'{n}님의 관계망 유형',ex_tag:'예시',ex_who:'연구자의 관�
 d_stable:'있던 관계를 대부분 이어가면서 새 사람을 조금씩 더해요.',d_churn:'시기가 바뀌면 관계를 새 사람으로 크게 바꿔요.',d_deep:'적은 수의 매우 가까운 관계를 오래 이어가요.',
 n_stable:'안정 유지형',n_churn:'교체형',n_deep:'깊은 유지형',
 net:'나의 관계망',net_h:'가운데가 나예요. 선 색은 지금 상태, 굵기는 친밀도예요.',me_tab:'나',res_tab:'연구자',
-lg_me:'나',lg_keep:'유지',lg_cut:'단절',lg_re:'재연결',lg_grp:'같은 무리',
+lg_me:'나',z_hint:'두 손가락이나 휠로 확대하고, 끌어서 이동해 주세요. 점을 누르면 정보가 보여요.',z_full:'크게 보기',z_close:'닫기',z_reset:'처음 크기',cl_s:'친밀도',grp_n:'같은 무리 {n}명',lg_keep:'유지',lg_cut:'단절',lg_re:'재연결',lg_grp:'같은 무리',
 s_people:'사람',sent_ok:'응답이 익명으로 전송됐어요',sent_fail:'전송하지 못했어요',retry:'다시 보내기',
 restart:'처음부터 다시',wipe:'이 기기에서 내 입력 지우기',wiped:'지웠어요',
 nores:'아직 유형을 계산할 수 없어요',nores_b:'같은 해에 함께 지낸 사람이 3명 이상인 시기가 있어야 해요. 끊긴 해를 확인하거나 사람을 더 입력해 주세요.',back_input:'입력으로 돌아가기',
@@ -242,7 +251,7 @@ your_type:"{n}'s network type",ex_tag:'Example',ex_who:"The researcher's network
 d_stable:'You keep most of your ties and add new people little by little.',d_churn:'When life changes, you largely replace old ties with new ones.',d_deep:'You keep a few very close ties for a long time.',
 n_stable:'Stable keeper',n_churn:'Replacer',n_deep:'Deep keeper',
 net:'My network',net_h:'You are in the middle. Line color shows status; thickness shows closeness.',me_tab:'Me',res_tab:'Researcher',
-lg_me:'Me',lg_keep:'Kept',lg_cut:'Ended',lg_re:'Reconnected',lg_grp:'Same group',
+lg_me:'Me',z_hint:'Pinch or scroll to zoom, drag to move. Tap a dot for details.',z_full:'Full screen',z_close:'Close',z_reset:'Reset',cl_s:'closeness',grp_n:'{n} in same group',lg_keep:'Kept',lg_cut:'Ended',lg_re:'Reconnected',lg_grp:'Same group',
 s_people:'People',sent_ok:'Your answer was sent anonymously',sent_fail:'Could not send',retry:'Retry',
 restart:'Start over',wipe:'Delete my entries from this device',wiped:'Deleted',
 nores:'We cannot compute a type yet',nores_b:'You need a year with at least 3 people at once. Check the end years or add more people.',back_input:'Back to entries',
@@ -258,7 +267,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1900)};
 const blank=()=>({name:'',rel:'',relo:'',st:null,cl:null,s:null,e:null,r:null,why:'',whyo:'',grp:''});
 // 화면에는 이름을 가려서 보여 줘요 (김민지 → 김○○, Minji Kim → M.K.)
-const mask=n=>{n=String(n||'').trim();if(!n)return '';if(/[가-힣]/.test(n[0]))return n[0]+'○'.repeat(Math.max(1,Math.min(3,n.length-1)));const w=n.split(/\s+/).filter(Boolean);return w.length>1?w.map(x=>x[0].toUpperCase()).join('.')+'.':n.length<=3?n.toUpperCase():n[0].toUpperCase()+'.'};
+const mask=n=>{n=String(n||'').trim();if(!n)return '';if(/[가-힣]/.test(n[0]))return n[0]+'○'.repeat(Math.max(1,Math.min(3,n.length-1)));const w=n.split(/\s+/).filter(Boolean);return w.length>1?w.map(x=>x[0].toUpperCase()).join('.')+'.':n.length<=4?n.toUpperCase():n[0].toUpperCase()+'.'};
 const lp=(k)=>t('p_'+k);
 const relL=p=>p.rel==='other'&&p.relo?p.relo:t('rel_'+p.rel);
 
@@ -278,7 +287,8 @@ function analyze(P){if(!P.length)return null;const y0=Math.min(...P.map(p=>p.s))
     W.push({t:y,n:A.length,x,p:post(x)})}return W};
   let W=run(5),low=false;if(!W.length){W=run(3);low=true}if(!W.length)return{none:true};
   const avg=[0,1,2].map(j=>W.reduce((a,w)=>a+w.p[j],0)/W.length);return{W,low,avg,type:TK[avg.indexOf(Math.max(...avg))]}}
-const ME_P=ME.p.map(a=>({name:a[0],per:a[1],rel:a[2],st:a[3],cl:a[4],s:a[5],e:a[6],r:a[7]}));
+const RELK={'친구':'friend','연인':'partner','선후배':'senior','선생님':'teacher','동료':'coworker'};
+const ME_P=ME.p.map(a=>({name:a[0],per:a[1],rel:RELK[a[2]]||'other',relo:RELK[a[2]]?'':a[2],st:a[3],cl:a[4],s:a[5],e:a[6],r:a[7]}));
 
 /* ---------- 로고 ---------- */
 const LN=[[100,100,7.5],[62,70,6],[138,64,6],[150,112,6],[112,146,6],[64,132,6],[28,92,4.5],[86,32,4.5],[172,38,4.5],[182,128,4.5],[140,178,4.5],[78,176,4.5],[32,152,4.5],[120,18,4],[176,82,4],[104,62,4]];
@@ -360,7 +370,7 @@ function vSample(){const k=ME_R.type;return `<section class="scr"><div class="to
 <div class="card res-hero" style="--c:${TC[k]};margin-top:10px"><span class="chip" style="display:inline-flex;min-height:30px;padding:3px 12px;font-size:13px;font-weight:700;background:var(--soft);border:0">${t('ex_tag')}</span><div class="who" style="margin-top:8px">${t('ex_who')}</div>${badge(k)}<h1>${t('n_'+k)}</h1><p>${t('d_'+k)}</p>
 <div style="margin-top:16px">${TK.map((x,j)=>`<div class="pb"><span>${t('n_'+x)}</span><span class="t"><i style="width:${(ME_R.avg[j]*100).toFixed(1)}%;background:${TC[x]}"></i></span><b>${Math.round(ME_R.avg[j]*100)}%</b></div>`).join('')}</div></div>
 <div class="card" style="margin-top:12px"><h2 class="sec">${t('ex_net')}</h2><p class="small mute" style="margin:0">${t('ex_net_h')}</p>
-<div class="fig" id="g"><svg></svg><div class="tip"></div></div>
+${figHTML()}
 <div class="legend"><span><i style="background:var(--ink)"></i>${t('lg_me')}</span><span><i style="background:var(--keep)"></i>${t('lg_keep')}</span><span><i style="background:var(--cut)"></i>${t('lg_cut')}</span><span><i style="background:var(--re)"></i>${t('lg_re')}</span><span><i style="background:#c9c3dc"></i>${t('lg_grp')}</span></div>
 ${netStats(ME_P)}</div>
 <p class="small mute" style="text-align:center;margin:14px 6px 0">${t('ex_note')}</p>
@@ -376,7 +386,7 @@ ${R.low?`<p class="small mute" style="margin:8px 0 0">${t('low')}</p>`:''}
 <div class="sent">${sent==='ok'?`✓ ${t('sent_ok')}`:sent==='fail'?`${t('sent_fail')} <button class="chip" data-a="send" style="min-height:36px;padding:4px 12px">${t('retry')}</button>`:'…'}</div></div>
 <div class="card" style="margin-top:12px"><h2 class="sec">${t('net')}</h2><p class="small mute" style="margin:0">${t('net_h')}</p>
 <div class="seg"><button class="${netTab==='me'?'on':''}" data-a="tab" data-v="me">${t('me_tab')}</button><button class="${netTab==='res'?'on':''}" data-a="tab" data-v="res">${t('res_tab')}</button></div>
-<div class="fig" id="g"><svg></svg><div class="tip"></div></div>
+${figHTML()}
 <div class="legend"><span><i style="background:var(--ink)"></i>${t('lg_me')}</span><span><i style="background:var(--keep)"></i>${t('lg_keep')}</span><span><i style="background:var(--cut)"></i>${t('lg_cut')}</span><span><i style="background:var(--re)"></i>${t('lg_re')}</span><span><i style="background:#c9c3dc"></i>${t('lg_grp')}</span></div>
 ${netStats(netTab==='me'?S.people:ME_P)}</div>
 <div style="display:grid;gap:8px;margin-top:14px"><button class="btn sub" data-a="restart">${t('restart')}</button><button class="chip" data-a="wipe" style="justify-self:center;border:0;background:none;color:var(--mute)">${t('wipe')}</button></div></section>`}
@@ -389,18 +399,42 @@ function layout(P,E,nper){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647
     for(const[i,j]of E){const A=N[i],B=N[j],dx=B.x-A.x,dy=B.y-A.y;A.vx+=dx*.03;A.vy+=dy*.03;B.vx-=dx*.03;B.vy-=dy*.03}
     for(const n of N){const r=Math.hypot(n.x,n.y);if(r<.12){n.vx+=n.x/r*.02;n.vy+=n.y/r*.02}n.x+=n.vx*k*3;n.y+=n.vy*k*3}}
   return N}
-let ro=null;
-function draw(P,E,pnames){const box=$('g');if(!box)return;const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),nper=pnames.length;const N=layout(P,E,nper);
-  const go=()=>{const W=box.clientWidth,H=box.clientHeight,s=Math.min(W,H)/2*.84,cx=W/2,cy=H/2,X=n=>cx+n.x*s,Y=n=>cy+n.y*s;
-    const sec=pnames.map((nm,i)=>{const a=-Math.PI/2+(i+.5)/nper*2*Math.PI;return `<text x="${cx+Math.cos(a)*s*1.08}" y="${cy+Math.sin(a)*s*1.08+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#b3abd0">${esc(nm)}</text>`}).join('');
-    const ge=E.map(([i,j,w])=>`<line x1="${X(N[i])}" y1="${Y(N[i])}" x2="${X(N[j])}" y2="${Y(N[j])}" stroke="#c9c3dc" stroke-opacity=".7" stroke-width="${.5+w*.35}"/>`).join('');
-    const ee=N.map(n=>`<line x1="${cx}" y1="${cy}" x2="${X(n)}" y2="${Y(n)}" style="stroke:${STC[n.p.st]}" stroke-opacity=".85" stroke-width="${.4+n.p.cl*.55}"/>`).join('');
-    const nd=N.map((n,i)=>`<circle data-i="${i}" cx="${X(n)}" cy="${Y(n)}" r="${2.5+n.p.cl*1.5}" style="fill:${STC[n.p.st]};cursor:pointer" stroke="#fff" stroke-width="1.4"/>`).join('');
-    const lb=N.filter(n=>n.p.cl>=4||W>380).map(n=>`<text x="${X(n)}" y="${Y(n)-(5+n.p.cl*1.5)}" text-anchor="middle" font-size="${n.p.cl>=4?12:10}" font-weight="${n.p.cl>=4?700:500}" fill="#2a2740" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(mask(n.p.name))}</text>`).join('');
-    svg.innerHTML=sec+ge+ee+`<circle cx="${cx}" cy="${cy}" r="9" fill="#2a2740"/>`+nd+lb};
-  if(ro)ro.disconnect();ro=new ResizeObserver(go);ro.observe(box);
-  svg.onclick=ev=>{const c=ev.target.closest('circle[data-i]');if(!c){tip.style.opacity=0;return}const p=N[+c.dataset.i].p,r=box.getBoundingClientRect(),cr=c.getBoundingClientRect();
-    tip.textContent=`${mask(p.name)} · ${relL(p)} · ${p.cl} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r+'~':''}`;tip.style.left=Math.max(4,Math.min(cr.left-r.left-50,r.width-200))+'px';tip.style.top=Math.max(4,cr.top-r.top-32)+'px';tip.style.opacity=1}}
+let ro=null,GV=null;
+function draw(P,E,pnames){const box=$('g');if(!box)return;const svg=box.querySelector('svg'),info=box.querySelector('.ninfo'),nper=pnames.length;const N=layout(P,E,nper);
+  const V={k:1,tx:0,ty:0,sel:-1};GV=V;const nb=N.map(()=>new Set());E.forEach(([a,b])=>{nb[a].add(b);nb[b].add(a)});
+  let W=0,H=0,s=1,cx=0,cy=0;
+  const X=n=>cx+n.x*s*V.k+V.tx,Y=n=>cy+n.y*s*V.k+V.ty;
+  const paint=()=>{W=box.clientWidth;H=box.clientHeight;s=Math.min(W,H)/2*.84;cx=W/2;cy=H/2;const sel=V.sel,on=i=>sel<0||i===sel||nb[sel].has(i);
+    const sec=pnames.map((nm,i)=>{const a=-Math.PI/2+(i+.5)/nper*2*Math.PI;return `<text x="${cx+Math.cos(a)*s*1.08*V.k+V.tx}" y="${cy+Math.sin(a)*s*1.08*V.k+V.ty+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#b3abd0">${esc(nm)}</text>`}).join('');
+    const ge=E.map(([i,j,w])=>{const hi=sel>=0&&(i===sel||j===sel);return `<line x1="${X(N[i])}" y1="${Y(N[i])}" x2="${X(N[j])}" y2="${Y(N[j])}" stroke="${hi?'#8f86c9':'#c9c3dc'}" stroke-opacity="${sel<0?.7:hi?1:.12}" stroke-width="${(.5+w*.35)*(hi?2.2:1)}"/>`}).join('');
+    const ee=N.map((n,i)=>`<line x1="${X({x:0,y:0})}" y1="${Y({x:0,y:0})}" x2="${X(n)}" y2="${Y(n)}" style="stroke:${STC[n.p.st]}" stroke-opacity="${sel<0?.85:i===sel?1:.12}" stroke-width="${(.4+n.p.cl*.55)*(i===sel?1.8:1)}"/>`).join('');
+    const nd=N.map((n,i)=>`<circle cx="${X(n)}" cy="${Y(n)}" r="${(2.5+n.p.cl*1.5)*(i===sel?1.35:1)}" style="fill:${STC[n.p.st]}" opacity="${on(i)?1:.25}" stroke="${i===sel?'#2a2740':'#fff'}" stroke-width="${i===sel?2.4:1.4}"/>`).join('');
+    const all=V.k>=1.5||W>380;
+    const lb=N.map((n,i)=>(i===sel||(on(i)&&(all||n.p.cl>=4)))?`<text x="${X(n)}" y="${Y(n)-(6+n.p.cl*1.5)}" text-anchor="middle" font-size="${n.p.cl>=4||i===sel?12.5:10.5}" font-weight="${n.p.cl>=4||i===sel?700:500}" fill="#2a2740" paint-order="stroke" stroke="#fff" stroke-width="3.5">${esc(mask(n.p.name))}</text>`:'').join('');
+    svg.innerHTML=sec+ge+ee+`<circle cx="${X({x:0,y:0})}" cy="${Y({x:0,y:0})}" r="9" fill="#2a2740"/>`+nd+lb;
+    if(sel>=0){const p=N[sel].p;info.innerHTML=`<b>${esc(mask(p.name))}</b><span>${esc(relL(p))} · ${esc(pnames[p.per]||'')} · ${t('cl_s')} ${p.cl}</span><span>${t('st'+p.st)} · ${p.s}${p.e!=null?'–'+p.e:'~'}${p.r!=null?' → '+p.r+'~':''}${nb[sel].size?` · ${t('grp_n',{n:nb[sel].size})}`:''}</span>`;info.classList.add('on');const lowr=Y(N[sel])>H*.55;info.style.top=lowr?'10px':'auto';info.style.bottom=lowr?'auto':'10px'}else info.classList.remove('on');
+    box.querySelector('.zk').textContent=Math.round(V.k*100)+'%'};
+  let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()})};
+  const clamp=()=>{V.k=Math.min(6,Math.max(1,V.k));const m=s*V.k*1.1;V.tx=Math.max(-m,Math.min(m,V.tx));V.ty=Math.max(-m,Math.min(m,V.ty));if(V.k===1){V.tx=0;V.ty=0}};
+  const zoomAt=(f,px,py)=>{const k2=Math.min(6,Math.max(1,V.k*f));const bx=(px-cx-V.tx)/V.k,by=(py-cy-V.ty)/V.k;V.k=k2;V.tx=px-cx-bx*k2;V.ty=py-cy-by*k2;clamp();req()};
+  const pick=(px,py)=>{let b=-1,bd=1e9;N.forEach((n,i)=>{const d=Math.hypot(X(n)-px,Y(n)-py);if(d<(2.5+n.p.cl*1.5)+12&&d<bd){bd=d;b=i}});return b};
+  const pts=new Map();let moved=false,last=0,pinch=null;
+  const loc=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));moved=false;if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])}}};
+  svg.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=loc(e),o=pts.get(e.pointerId);pts.set(e.pointerId,p);
+    if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(d/pinch.d,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch.d=d;moved=true}
+    else if(pts.size===1){const dx=p[0]-o[0],dy=p[1]-o[1];if(Math.abs(dx)+Math.abs(dy)>1)moved=moved||Math.hypot(dx,dy)>3;if(V.k>1){V.tx+=dx;V.ty+=dy;clamp();req()}}};
+  const up=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!p||moved||pts.size)return;
+    const now=Date.now();if(now-last<300){zoomAt(2,p[0],p[1]);last=0;return}last=now;const i=pick(p[0],p[1]);V.sel=i===V.sel?-1:i;req()};
+  svg.onpointerup=up;svg.onpointercancel=e=>{pts.delete(e.pointerId);pinch=null};
+  svg.onwheel=e=>{e.preventDefault();const p=loc(e);zoomAt(Math.exp(-e.deltaY*.0018),p[0],p[1])};
+  box.querySelector('.zc').onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
+    if(z==='in')zoomAt(1.5,cx,cy);else if(z==='out')zoomAt(1/1.5,cx,cy);else if(z==='reset'){V.k=1;V.tx=0;V.ty=0;V.sel=-1;req()}
+    else if(z==='full'){const f=!box.classList.contains('full');box.classList.toggle('full',f);document.body.style.overflow=f?'hidden':'';b.innerHTML=f?ICX:ICF;b.setAttribute('aria-label',f?t('z_close'):t('z_full'))}};
+  if(ro)ro.disconnect();ro=new ResizeObserver(req);ro.observe(box);}
+const ICF='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICX='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const figHTML=()=>`<div class="fig" id="g"><svg></svg><div class="zc"><button data-z="full" aria-label="${t('z_full')}">${ICF}</button><button data-z="in" aria-label="+">+</button><button data-z="out" aria-label="−">−</button><button data-z="reset" aria-label="${t('z_reset')}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 108-8H8M8 1v6h6" transform="translate(0 0)"/></svg></button><span class="zk">100%</span></div><div class="ninfo"></div></div><p class="zhint">${t('z_hint')}</p>`;
 function drawNet(){
   if(netTab==='res')return draw(ME_P,ME.e.map(([a,b,w])=>[ME_P.findIndex(p=>p.name===a),ME_P.findIndex(p=>p.name===b),w]).filter(e=>e[0]>=0&&e[1]>=0),PK.slice(0,4).map(k=>t('ps_'+k)));
   const ps=onP(),map=new Map(ps.map((p,i)=>[p.i,i]));const P=S.people.map(p=>({...p,per:map.has(p.per)?map.get(p.per):0}));
@@ -417,7 +451,7 @@ function payload(){const gm=new Map();const code=g=>{if(!gm.has(g))gm.set(g,'G'+
 async function send(){if(!R||R.none)return;try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload())});S.sent=r.ok?'ok':'fail'}catch(e){S.sent='fail'}save();if(S.view==='result')render()}
 
 /* ---------- 그리기 · 이벤트 ---------- */
-function render(keep){const y=window.scrollY,v=S.view;
+function render(keep){const y=window.scrollY,v=S.view;document.body.style.overflow='';
   let h=v==='home'?vHome():v==='sample'?vSample():v==='profile'?vProfile():v==='basic'?vBasic():v==='input'?vInput():vResult();
   const key=v+(v==='result'?String(R==='wait'):'');if(key===lastKey)h=h.replace('class="scr','class="still scr');lastKey=key;
   $('app').innerHTML=h+(showGuide?vGuide():'');
