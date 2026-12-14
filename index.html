@@ -200,7 +200,7 @@ total:'전체 {n}명',analyze:'분석하기',
 e_name:'이름을 적어 주세요.',e_rel:'관계를 골라 주세요.',e_cl:'친밀도를 골라 주세요.',e_st:'지금 관계를 골라 주세요.',e_s:'알게 된 해를 골라 주세요.',e_e:'끊긴 해를 골라 주세요.',e_e2:'끊긴 해가 알게 된 해보다 빨라요.',e_r:'다시 연락한 해를 골라 주세요.',
 saved:'{n} 저장 완료 · 다음 사람을 입력해 주세요',edited:'수정했어요',deleted:'삭제했어요',
 analyzing:'관계망을 분석하고 있어요',
-your_type:'{n}님의 관계망 유형',
+your_type:'{n}님의 관계망 유형',ex_tag:'예시',ex_who:'연구자의 관계망 유형',ex_net:'연구자의 관계망',ex_note:'연구자가 직접 입력한 44명의 관계로 나온 결과예요. 내 관계를 입력하면 이런 결과를 받을 수 있어요.',ex_go:'나도 분석해 보기',ex_net_h:'가운데가 연구자예요. 선 색은 지금 상태, 굵기는 친밀도예요.',
 d_stable:'있던 관계를 대부분 이어가면서 새 사람을 조금씩 더해요.',d_churn:'시기가 바뀌면 관계를 새 사람으로 크게 바꿔요.',d_deep:'적은 수의 매우 가까운 관계를 오래 이어가요.',
 n_stable:'안정 유지형',n_churn:'교체형',n_deep:'깊은 유지형',
 net:'나의 관계망',net_h:'가운데가 나예요. 선 색은 지금 상태, 굵기는 친밀도예요.',me_tab:'나',res_tab:'연구자',
@@ -238,7 +238,7 @@ total:'{n} people',analyze:'Analyze',
 e_name:'Enter a name.',e_rel:'Pick a relationship.',e_cl:'Pick closeness.',e_st:'Pick the current status.',e_s:'Pick the year you met.',e_e:'Pick the year it ended.',e_e2:'It cannot end before you met.',e_r:'Pick the year you reconnected.',
 saved:'{n} saved · add the next person',edited:'Saved',deleted:'Deleted',
 analyzing:'Analyzing your network',
-your_type:"{n}'s network type",
+your_type:"{n}'s network type",ex_tag:'Example',ex_who:"The researcher's network type",ex_net:"The researcher's network",ex_note:'This result comes from the 44 ties the researcher entered. Enter your own ties to get a result like this.',ex_go:'Analyze mine',ex_net_h:'The researcher is in the middle. Line color shows status; thickness shows closeness.',
 d_stable:'You keep most of your ties and add new people little by little.',d_churn:'When life changes, you largely replace old ties with new ones.',d_deep:'You keep a few very close ties for a long time.',
 n_stable:'Stable keeper',n_churn:'Replacer',n_deep:'Deep keeper',
 net:'My network',net_h:'You are in the middle. Line color shows status; thickness shows closeness.',me_tab:'Me',res_tab:'Researcher',
@@ -296,7 +296,7 @@ function vHome(){const has=S.people.length;return `<section class="scr home"><di
 <div class="home-body">${logo()}<div class="brand">${t('brand')}</div><div class="brand-en">${t('brand_en')}</div></div>
 <div style="width:100%;display:grid;gap:10px">${has?`<button class="btn" data-a="resume">${t('resume')} · ${has}</button><button class="btn sub" data-a="new">${t('restart')}</button>`:`<button class="btn" data-a="new">${t('start')}</button>`}</div></section>`}
 
-function vProfile(){const ok=S.nick.trim()&&S.c1&&S.c2;return `<section class="scr"><div class="top">${backBtn('home')}${langSw()}</div>
+function vProfile(){const ok=S.nick.trim()&&S.c1&&S.c2;return `<section class="scr"><div class="top">${backBtn('sample')}${langSw()}</div>
 <div class="field" style="margin-top:18px"><label class="lbl" for="nick">${t('nick')}</label><input class="inp" id="nick" maxlength="20" value="${esc(S.nick)}" placeholder="${t('nick_ph')}" autocomplete="off"></div>
 <div class="card cons"><button class="chk all ${S.c1&&S.c2?'on':''}" data-a="cAll"><span class="box">${CHK}</span>${t('agree_all')}</button>
 <button class="chk ${S.c1?'on':''}" data-a="c1"><span class="box">${CHK}</span><span><span class="req">${t('req')}</span>${t('agree1')}</span></button>
@@ -355,6 +355,16 @@ function badge(k){const c={stable:'#6c9ef8',churn:'#f39a6b',deep:'#4fc3a0'}[k];
   return `<svg class="badge" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="${c}" opacity=".15"/>${[0,1,2].map(i=>{const a=i/3*6.283-1.57;return `<line x1="50" y1="50" x2="${50+22*Math.cos(a)}" y2="${50+22*Math.sin(a)}" stroke="${c}" stroke-width="7"/><circle cx="${50+22*Math.cos(a)}" cy="${50+22*Math.sin(a)}" r="10" fill="${c}"/>`}).join('')}<circle cx="50" cy="50" r="10" fill="#2a2740"/></svg>`}
 function netStats(P){const c=[0,1,2].map(k=>P.filter(p=>p.st===k).length);return `<div class="stats"><div><b>${P.length}</b>${t('s_people')}</div><div><b style="color:var(--keep)">${c[0]}</b>${t('lg_keep')}</div><div><b style="color:var(--cut)">${c[1]}</b>${t('lg_cut')}</div><div><b style="color:var(--re)">${c[2]}</b>${t('lg_re')}</div></div>`}
 let R=null,lastKey='';
+const ME_R=analyze(ME_P);
+function vSample(){const k=ME_R.type;return `<section class="scr"><div class="top">${backBtn('home')}${langSw()}</div>
+<div class="card res-hero" style="--c:${TC[k]};margin-top:10px"><span class="chip" style="display:inline-flex;min-height:30px;padding:3px 12px;font-size:13px;font-weight:700;background:var(--soft);border:0">${t('ex_tag')}</span><div class="who" style="margin-top:8px">${t('ex_who')}</div>${badge(k)}<h1>${t('n_'+k)}</h1><p>${t('d_'+k)}</p>
+<div style="margin-top:16px">${TK.map((x,j)=>`<div class="pb"><span>${t('n_'+x)}</span><span class="t"><i style="width:${(ME_R.avg[j]*100).toFixed(1)}%;background:${TC[x]}"></i></span><b>${Math.round(ME_R.avg[j]*100)}%</b></div>`).join('')}</div></div>
+<div class="card" style="margin-top:12px"><h2 class="sec">${t('ex_net')}</h2><p class="small mute" style="margin:0">${t('ex_net_h')}</p>
+<div class="fig" id="g"><svg></svg><div class="tip"></div></div>
+<div class="legend"><span><i style="background:var(--ink)"></i>${t('lg_me')}</span><span><i style="background:var(--keep)"></i>${t('lg_keep')}</span><span><i style="background:var(--cut)"></i>${t('lg_cut')}</span><span><i style="background:var(--re)"></i>${t('lg_re')}</span><span><i style="background:#c9c3dc"></i>${t('lg_grp')}</span></div>
+${netStats(ME_P)}</div>
+<p class="small mute" style="text-align:center;margin:14px 6px 0">${t('ex_note')}</p>
+<div class="foot"><button class="btn" data-a="exGo">${t('ex_go')}</button></div></section>`}
 function vResult(){
   if(R==='wait')return `<section class="scr" style="justify-content:center;text-align:center">${logo('logo')}<div class="spin" style="margin-top:18px"></div><p class="mute">${t('analyzing')}</p></section>`;
   if(!R||R.none)return `<section class="scr"><div class="top">${backBtn('input')}${langSw()}</div><div class="card" style="margin-top:16px"><h2>${t('nores')}</h2><p class="mute">${t('nores_b')}</p><button class="btn" data-a="go" data-v="input">${t('back_input')}</button></div></section>`;
@@ -408,11 +418,12 @@ async function send(){if(!R||R.none)return;try{const r=await fetch(API,{method:'
 
 /* ---------- 그리기 · 이벤트 ---------- */
 function render(keep){const y=window.scrollY,v=S.view;
-  let h=v==='home'?vHome():v==='profile'?vProfile():v==='basic'?vBasic():v==='input'?vInput():vResult();
+  let h=v==='home'?vHome():v==='sample'?vSample():v==='profile'?vProfile():v==='basic'?vBasic():v==='input'?vInput():vResult();
   const key=v+(v==='result'?String(R==='wait'):'');if(key===lastKey)h=h.replace('class="scr','class="still scr');lastKey=key;
   $('app').innerHTML=h+(showGuide?vGuide():'');
   document.documentElement.lang=lang;document.title=t('brand');
   if(v==='result'&&R&&R!=='wait'&&!R.none)drawNet();
+  if(v==='sample'){const t0=netTab;netTab='res';drawNet();netTab=t0}
   if(showGuide){const g=$('guide');g&&g.focus();bindSwipe(g)}
   window.scrollTo({top:keep?y:0})}
 const go=v=>{S.view=v;save();render()};
@@ -433,7 +444,8 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='lang'){lang=b.dataset.v;try{localStorage.setItem('rnt-lang',lang)}catch(e){}readF();render(true)}
   else if(a==='go')go(b.dataset.v);
-  else if(a==='new'){const keep=lang;S=fresh();F=blank();edit=null;R=null;gi=0;save();go('profile')}
+  else if(a==='new'){const keep=lang;S=fresh();F=blank();edit=null;R=null;gi=0;save();go('sample')}
+  else if(a==='exGo')go('profile');
   else if(a==='resume'){F=blank();if(!S.nick||!S.c1||!S.c2)return go('profile');if(!S.entry)return go('basic');go('input')}
   else if(a==='c1'||a==='c2'){S[a]=!S[a];save();render(true)}
   else if(a==='cAll'){const v=!(S.c1&&S.c2);S.c1=S.c2=v;save();render(true)}
@@ -459,7 +471,7 @@ document.addEventListener('input',ev=>{const x=ev.target;
   else if(x.dataset.pi!=null){S.periods[+x.dataset.pi][x.dataset.pk]=+x.value;save()}});
 document.addEventListener('change',ev=>{if(ev.target.id==='entry'||ev.target.dataset.pi!=null)render(true)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='fname'||ev.target.id==='fgrp')){ev.preventDefault();saveP()}});
-if(S.view==='result')S.view='home';
+if(S.view==='result'||S.view==='sample')S.view='home';
 render();
 }
 </script></body></html>
